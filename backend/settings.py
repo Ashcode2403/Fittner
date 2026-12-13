@@ -177,21 +177,20 @@ ASGI_APPLICATION = 'backend.asgi.application'
 # DATABASE - SQLITE
 # ============================================================
 
-SQLITE_PATH = os.getenv('SQLITE_PATH', '').strip()
+SQLITE_PATH = os.getenv(
+    "SQLITE_PATH",
+    str(BASE_DIR / "db.sqlite3")
+)
 
-if SQLITE_PATH:
-    DATABASE_PATH = Path(SQLITE_PATH)
-    if not DATABASE_PATH.is_absolute():
-        DATABASE_PATH = BASE_DIR / DATABASE_PATH
-else:
-    DATABASE_PATH = BASE_DIR / 'db.sqlite3'
+if not os.path.isabs(SQLITE_PATH):
+    SQLITE_PATH = str(BASE_DIR / SQLITE_PATH)
 
 DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': DATABASE_PATH,
-        'OPTIONS': {
-            'timeout': 20,
+    "default": {
+        "ENGINE": "django.db.backends.sqlite3",
+        "NAME": SQLITE_PATH,
+        "OPTIONS": {
+            "timeout": 20,
         },
     }
 }
