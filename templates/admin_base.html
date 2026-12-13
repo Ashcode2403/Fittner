@@ -1,0 +1,399 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0f1117">
+  <meta name="description" content="Fittner Super Admin Management System">
+  <title>{% block title %}Fittner Platform Administration{% endblock %}</title>
+  <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
+  <link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/favicon-32x32.png' %}">
+  <link rel="icon" type="image/png" sizes="16x16" href="{% static 'images/favicon-16x16.png' %}">
+  <link rel="apple-touch-icon" sizes="180x180" href="{% static 'images/apple-touch-icon.png' %}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/admin/admin_portal.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+<div class="ap-shell">
+
+  <!-- ── Sidebar ──────────────────────────────────────────────────────── -->
+  <aside class="ap-sidebar" id="ap-sidebar" aria-label="Admin navigation">
+    <a href="/admin-portal/dashboard/" class="ap-sidebar-logo" aria-label="Fittner Admin">
+      <img src="{% static 'images/logo-icon.png' %}" alt="Fittner Logo" class="ap-brand-logo-icon">
+      <div>
+        <div class="ap-brand-text">Fittner</div>
+        <div class="ap-brand-sub">Admin Portal</div>
+      </div>
+    </a>
+
+    <nav class="ap-nav" role="navigation">
+
+      <span class="ap-nav-label">Overview</span>
+      <a href="/admin-portal/dashboard/" class="ap-nav-item" id="nav-dashboard" data-nav="dashboard">
+        <svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+        Dashboard
+      </a>
+
+      <span class="ap-nav-label">People</span>
+      <a href="/admin-portal/users/" class="ap-nav-item" id="nav-users" data-nav="users">
+        <svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        User Management
+      </a>
+
+      <span class="ap-nav-label">Governance</span>
+      <a href="/admin-portal/verifications/" class="ap-nav-item" id="nav-verifications" data-nav="verifications">
+        <svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+        Verifications
+        <span class="ap-nav-badge" id="badge-verifications" style="display:none">0</span>
+      </a>
+      <a href="/admin-portal/bookings/" class="ap-nav-item" id="nav-bookings" data-nav="bookings">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        Bookings
+      </a>
+
+      <span class="ap-nav-label">Commerce</span>
+      <a href="/admin-portal/memberships/" class="ap-nav-item" id="nav-memberships" data-nav="memberships">
+        <svg viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+        Memberships
+      </a>
+      <a href="/admin-portal/payments/" class="ap-nav-item" id="nav-payments" data-nav="payments">
+        <svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        Payments & Finance
+      </a>
+
+      <span class="ap-nav-label">Support</span>
+      <a href="/admin-portal/tickets/" class="ap-nav-item" id="nav-tickets" data-nav="tickets">
+        <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        Support Tickets
+        <span class="ap-nav-badge" id="badge-tickets" style="display:none">0</span>
+      </a>
+
+      <span class="ap-nav-label">Platform</span>
+      <a href="/admin-portal/settings/" class="ap-nav-item" id="nav-settings" data-nav="settings">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/><path d="M12 2v2M12 20v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M2 12h2M20 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+        Platform Settings
+      </a>
+      <a href="/admin-portal/audit-log/" class="ap-nav-item" id="nav-audit" data-nav="audit">
+        <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 12 2 2 4-4"/></svg>
+        Audit Log
+      </a>
+
+      <span class="ap-nav-label">Legacy</span>
+      <a href="/admin-portal/gyms/" class="ap-nav-item" id="nav-gyms" data-nav="gyms">
+        <svg viewBox="0 0 24 24"><path d="M3 21V8l9-5 9 5v13M8 21v-6h8v6"/></svg>
+        Gyms Directory
+      </a>
+      <a href="/admin-portal/trainers/" class="ap-nav-item" id="nav-trainers" data-nav="trainers">
+        <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
+        Trainers Directory
+      </a>
+      <a href="/admin-portal/reports/" class="ap-nav-item" id="nav-reports" data-nav="reports">
+        <svg viewBox="0 0 24 24"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        Feed Moderation
+      </a>
+      <a href="/admin/" target="_blank" rel="noopener" class="ap-nav-item" id="nav-django">
+        <svg viewBox="0 0 24 24"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+        Django Admin ↗
+      </a>
+
+    </nav>
+
+    <div class="ap-sidebar-user">
+      <div class="ap-user-avatar" id="ap-avatar">A</div>
+      <div class="ap-user-info">
+        <div class="ap-user-name" id="ap-username">Admin</div>
+        <div class="ap-user-role">Platform Administrator</div>
+      </div>
+      <button class="ap-logout-btn" id="ap-logout-btn" aria-label="Log out" title="Log out">
+        <svg viewBox="0 0 24 24"><path d="M10 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5m5 14 5-5-5-5m5 5H9"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ── Overlay for mobile ─────────────────────────────────────────── -->
+  <div class="ap-overlay" id="ap-overlay"></div>
+
+  <!-- ── Main ─────────────────────────────────────────────────────────── -->
+  <main class="ap-main">
+    <header class="ap-topbar">
+      <button class="ap-hamburger" id="ap-hamburger" aria-label="Toggle menu">
+        <svg viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+      <h1 class="ap-topbar-title">{% block page_heading %}Admin Portal{% endblock %}</h1>
+      <div class="ap-topbar-right">
+        <div class="ap-topbar-avatar" id="ap-topbar-avatar">A</div>
+      </div>
+    </header>
+
+    <div class="ap-content">
+      {% block content %}{% endblock %}
+    </div>
+  </main>
+
+</div>
+
+<!-- ── Toast Container ──────────────────────────────────────────────── -->
+<div id="ap-toast-container" aria-live="polite"></div>
+
+<script>
+/* ── Admin base bootstrap (auth check + nav highlight + sidebar toggle) ── */
+(function () {
+  function getStoredToken(key) {
+    return localStorage.getItem(key) || sessionStorage.getItem(key);
+  }
+  function clearAllAuth() {
+    ['access_token', 'refresh_token', 'fittner_access', 'fittner_refresh', 'current_user'].forEach(k => {
+      localStorage.removeItem(k);
+      sessionStorage.removeItem(k);
+    });
+  }
+
+  // Auth guard
+  const token = getStoredToken('access_token') || getStoredToken('fittner_access');
+  if (!token) {
+    window.location.href = '/admin-portal/login/?next=' + encodeURIComponent(location.pathname);
+    return;
+  }
+
+  // Decode JWT payload (fallback)
+  function decodePayload(jwt) {
+    try {
+      const b64 = jwt.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+      return JSON.parse(atob(b64));
+    } catch { return {}; }
+  }
+
+  let currentUser = null;
+  const userJson = getStoredToken('current_user');
+  if (userJson) {
+    try { currentUser = JSON.parse(userJson); } catch {}
+  }
+
+  const payload = decodePayload(token);
+  const role = currentUser?.role || payload.role;
+  const isSuper = Boolean(currentUser?.is_superuser || payload.is_superuser || currentUser?.is_staff || payload.is_staff);
+
+  function setUserDisplay(user) {
+    const fn = user.first_name || '';
+    const ln = user.last_name || '';
+    const name = (fn + ' ' + ln).trim();
+    const display = name || user.email || 'Admin';
+    const initials = display.split(' ').map(p => p[0]).join('').substring(0, 2).toUpperCase() || 'A';
+
+    const uEl = document.getElementById('ap-username');
+    const aEl = document.getElementById('ap-avatar');
+    const tEl = document.getElementById('ap-topbar-avatar');
+    if (uEl) uEl.textContent = display;
+    if (aEl) aEl.textContent = initials;
+    if (tEl) tEl.textContent = initials;
+  }
+
+  if (currentUser) {
+    setUserDisplay(currentUser);
+  } else if (payload.email || payload.first_name) {
+    setUserDisplay(payload);
+  }
+
+  if (role !== 'ADMIN' && !isSuper) {
+    // If not immediately confirmed, check /api/v1/auth/me/ before redirecting
+    fetch('/api/v1/auth/me/', { headers: { 'Authorization': 'Bearer ' + token } })
+      .then(r => r.ok ? r.json() : null)
+      .then(u => {
+        if (u && (u.role === 'ADMIN' || u.is_superuser || u.is_staff)) {
+          const store = localStorage.getItem('access_token') ? localStorage : sessionStorage;
+          store.setItem('current_user', JSON.stringify(u));
+          setUserDisplay(u);
+        } else {
+          clearAllAuth();
+          window.location.href = '/admin-portal/login/?error=forbidden';
+        }
+      })
+      .catch(() => {
+        clearAllAuth();
+        window.location.href = '/admin-portal/login/?error=forbidden';
+      });
+  }
+
+  // Active nav item
+  const path = location.pathname;
+  document.querySelectorAll('.ap-nav-item[data-nav]').forEach(el => {
+    const nav = el.getAttribute('data-nav');
+    if (
+      (nav === 'dashboard' && path === '/admin-portal/dashboard/') ||
+      (nav !== 'dashboard' && path.startsWith('/admin-portal/' + nav))
+    ) {
+      el.classList.add('active');
+    }
+  });
+
+  // Sidebar toggle (mobile)
+  const sidebar  = document.getElementById('ap-sidebar');
+  const overlay  = document.getElementById('ap-overlay');
+  const hamburger = document.getElementById('ap-hamburger');
+
+  function closeSidebar() {
+    sidebar.classList.remove('open');
+    overlay.classList.remove('show');
+  }
+  hamburger.addEventListener('click', () => {
+    sidebar.classList.toggle('open');
+    overlay.classList.toggle('show');
+  });
+  overlay.addEventListener('click', closeSidebar);
+
+  // Logout
+  document.getElementById('ap-logout-btn').addEventListener('click', async () => {
+    const refresh = getStoredToken('refresh_token') || getStoredToken('fittner_refresh');
+    try {
+      if (refresh) {
+        await fetch('/api/v1/auth/logout/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+          body: JSON.stringify({ refresh }),
+        });
+      }
+    } catch {}
+    clearAllAuth();
+    window.location.href = '/admin-portal/login/';
+  });
+
+  // Expose global helpers
+  window.AP = {
+    token: () => getStoredToken('access_token') || getStoredToken('fittner_access'),
+    authHeaders: () => ({ 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (getStoredToken('access_token') || getStoredToken('fittner_access')) }),
+    toast(msg, type = 'success') {
+      const container = document.getElementById('ap-toast-container');
+      const icons = { success: '✓', error: '✕', warning: '⚠' };
+      const el = document.createElement('div');
+      el.className = `ap-toast ap-toast--${type}`;
+      el.innerHTML = `<span class="ap-toast-icon">${icons[type] || '●'}</span><span class="ap-toast-msg">${msg}</span>`;
+      container.appendChild(el);
+      setTimeout(() => el.remove(), 4000);
+    },
+    async apiFetch(url, opts = {}) {
+      let res = await fetch(url, {
+        ...opts,
+        headers: { ...AP.authHeaders(), ...(opts.headers || {}) },
+      });
+      if (res.status === 401) {
+        const refresh = getStoredToken('refresh_token') || getStoredToken('fittner_refresh');
+        if (refresh) {
+          try {
+            const rRes = await fetch('/api/v1/auth/token/refresh/', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ refresh })
+            });
+            if (rRes.ok) {
+              const rData = await rRes.json();
+              if (rData.access) {
+                if (localStorage.getItem('access_token') || localStorage.getItem('fittner_access')) {
+                  localStorage.setItem('access_token', rData.access);
+                  localStorage.setItem('fittner_access', rData.access);
+                }
+                if (sessionStorage.getItem('access_token') || sessionStorage.getItem('fittner_access')) {
+                  sessionStorage.setItem('access_token', rData.access);
+                  sessionStorage.setItem('fittner_access', rData.access);
+                }
+                return await fetch(url, {
+                  ...opts,
+                  headers: { ...AP.authHeaders(), ...(opts.headers || {}) },
+                });
+              }
+            }
+          } catch (e) {}
+        }
+        clearAllAuth();
+        window.location.href = '/admin-portal/login/?next=' + encodeURIComponent(location.pathname);
+        return null;
+      }
+      return res;
+    },
+    badge(id, count) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (count > 0) {
+        el.textContent = count > 99 ? '99+' : count;
+        el.style.display = 'inline-flex';
+      } else {
+        el.style.display = 'none';
+      }
+    },
+    fmtDate(iso) {
+      if (!iso) return '—';
+      return new Date(iso).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+    },
+    fmtDateTime(iso) {
+      if (!iso) return '—';
+      return new Date(iso).toLocaleString('en-IN', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    },
+    fmtCurrency(amount) {
+      return '₹' + parseFloat(amount || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    },
+    roleBadge(role) {
+      const map = { CLIENT: 'blue', TRAINER: 'green', GYM: 'cyan', ADMIN: 'red' };
+      return `<span class="ap-badge ap-badge--${map[role] || 'gray'}">${role}</span>`;
+    },
+    statusBadge(status) {
+      const map = {
+        PENDING:    'yellow', APPROVED: 'green', REJECTED: 'red',
+        ACTIVE:     'green',  EXPIRED:  'gray',  CANCELLED: 'red',
+        CONFIRMED:  'green',  COMPLETED:'blue',
+        OPEN:       'yellow', IN_PROGRESS: 'blue', RESOLVED: 'green', CLOSED: 'gray',
+        SUCCESS:    'green',  FAILED: 'red', REFUNDED: 'cyan',
+        LOW: 'gray', MEDIUM: 'blue', HIGH: 'yellow', URGENT: 'red',
+      };
+      return `<span class="ap-badge ap-badge--${map[status] || 'gray'}">${status.replace('_',' ')}</span>`;
+    },
+    confirm(msg, onConfirm, danger = true) {
+      const backdrop = document.getElementById('ap-confirm-modal');
+      if (!backdrop) return;
+      backdrop.querySelector('.ap-confirm-msg').textContent = msg;
+      const btn = backdrop.querySelector('.ap-confirm-ok');
+      btn.className = `ap-btn ${danger ? 'ap-btn--danger' : 'ap-btn--primary'}`;
+      btn.textContent = danger ? 'Confirm' : 'OK';
+      const handler = () => { closeConfirm(); onConfirm(); };
+      btn.addEventListener('click', handler, { once: true });
+      backdrop.classList.add('open');
+      function closeConfirm() { backdrop.classList.remove('open'); }
+      backdrop.querySelector('.ap-confirm-cancel').addEventListener('click', closeConfirm, { once: true });
+      backdrop.addEventListener('click', e => { if (e.target === backdrop) closeConfirm(); }, { once: true });
+    },
+  };
+
+  // Prefetch badge counts from dashboard
+  setTimeout(async () => {
+    try {
+      const res = await AP.apiFetch('/api/v1/admin/dashboard/stats/');
+      if (res && res.ok) {
+        const data = await res.json();
+        AP.badge('badge-verifications', data.verification?.pending || 0);
+        AP.badge('badge-tickets', data.support?.open_tickets || 0);
+      }
+    } catch {}
+  }, 500);
+}());
+</script>
+
+<!-- ── Confirm Modal ──────────────────────────────────────────────────── -->
+<div class="ap-modal-backdrop" id="ap-confirm-modal" role="dialog" aria-modal="true">
+  <div class="ap-modal" style="max-width:400px">
+    <div class="ap-modal-title">Confirm Action</div>
+    <div class="ap-modal-body">
+      <p class="ap-confirm-msg" style="color:var(--admin-text-muted);font-size:14px"></p>
+    </div>
+    <div class="ap-modal-actions">
+      <button class="ap-btn ap-btn--ghost ap-confirm-cancel">Cancel</button>
+      <button class="ap-btn ap-btn--danger ap-confirm-ok">Confirm</button>
+    </div>
+  </div>
+</div>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

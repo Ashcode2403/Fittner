@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fittner — Where Everyone Fits In</title>
+<link rel="icon" type="image/x-icon" href="/static/images/favicon.ico">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/images/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/images/favicon-16x16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="/static/images/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --yellow:#F9B51B;
+    --yellow-soft:#FFD772;
+    --yellow-mist:#FFF4DC;
+    --charcoal:#171717;
+    --charcoal-soft:#2A2A28;
+    --white:#FFFFFF;
+    --gray-light:#F6F6F4;
+    --gray-mid:#6B6B6B;
+    --line:#EAE7E0;
+    --radius-lg:24px;
+    --radius-md:16px;
+    --shadow-soft:0 20px 50px -20px rgba(23,23,23,0.14);
+    --shadow-card:0 12px 30px -14px rgba(23,23,23,0.16);
+    --ff-display:'Plus Jakarta Sans', sans-serif;
+    --ff-body:'Inter', sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    font-family:var(--ff-body);
+    color:var(--charcoal);
+    background:var(--white);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  img{max-width:100%;display:block;}
+  a{text-decoration:none;color:inherit;}
+  ul{list-style:none;}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 32px;}
+  .eyebrow{
+    font-family:var(--ff-body);
+    font-weight:600;
+    font-size:13px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--yellow);
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:18px;
+  }
+  .eyebrow::before{content:'';width:22px;height:2px;background:var(--yellow);display:inline-block;}
+  h1,h2,h3{font-family:var(--ff-display);font-weight:800;letter-spacing:-0.02em;color:var(--charcoal);}
+  h2{font-size:clamp(30px,4vw,44px);line-height:1.1;}
+  p{color:var(--gray-mid);line-height:1.65;font-size:16px;}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    font-family:var(--ff-body);font-weight:600;font-size:15px;
+    padding:15px 28px;border-radius:100px;
+    border:none;cursor:pointer;transition:transform .25s ease, box-shadow .25s ease, background .25s ease;
+    white-space:nowrap;
+  }
+  .btn-primary{background:var(--yellow);color:var(--charcoal);box-shadow:0 10px 24px -8px rgba(249,181,27,0.55);}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 30px -10px rgba(249,181,27,0.65);}
+  .btn-dark{background:var(--charcoal);color:var(--white);}
+  .btn-dark:hover{transform:translateY(-2px);background:#0d0d0d;}
+  .btn-outline{background:transparent;color:var(--charcoal);border:1.5px solid var(--charcoal);}
+  .btn-outline:hover{transform:translateY(-2px);background:var(--charcoal);color:var(--white);}
+  .btn-outline-light{background:transparent;color:var(--white);border:1.5px solid rgba(255,255,255,.5);}
+  .btn-outline-light:hover{background:rgba(255,255,255,.12);border-color:var(--white);}
+  section{position:relative;}
+
+  /* reveal animation */
+  .reveal{opacity:0;transform:translateY(24px);transition:opacity .8s ease, transform .8s ease;}
+  .reveal.in{opacity:1;transform:translateY(0);}
+  @media (prefers-reduced-motion: reduce){
+    .reveal{opacity:1;transform:none;transition:none;}
+    html{scroll-behavior:auto;}
+  }
+
+  /* ===== NAVBAR ===== */
+  header{
+    position:sticky;top:0;z-index:100;
+    background:rgba(255,255,255,0.78);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav{position:relative;display:flex;align-items:center;justify-content:space-between;height:78px;}
+  .logo{display:flex;align-items:center;text-decoration:none;}
+  .logo-img{height:36px;width:auto;display:block;object-fit:contain;}
+  .footer-logo-img{height:36px;width:auto;display:block;object-fit:contain;margin-bottom:14px;}
+  .logo-mark{width:34px;height:34px;border-radius:10px;background:var(--yellow);display:flex;align-items:center;justify-content:center;}
+  .logo-mark svg{width:18px;height:18px;}
+  .nav-links{display:flex;align-items:center;gap:38px;}
+  .nav-links a{font-size:14.5px;font-weight:600;color:var(--charcoal-soft);transition:color .2s;position:relative;}
+  .nav-links a:hover{color:var(--charcoal);}
+  .nav-links a::after{content:'';position:absolute;left:0;bottom:-6px;width:0;height:2px;background:var(--yellow);transition:width .25s ease;}
+  .nav-links a:hover::after{width:100%;}
+  .nav-actions{display:flex;align-items:center;gap:14px;}
+  .nav-actions .login{font-size:14.5px;font-weight:600;padding:10px 6px;}
+  .burger{display:none;background:none;border:none;cursor:pointer;padding:8px;}
+  .burger span{display:block;width:22px;height:2px;background:var(--charcoal);margin:5px 0;border-radius:2px;}
+
+  /* ===== HERO ===== */
+  .hero{padding:76px 0 40px;overflow:hidden;background:
+    radial-gradient(60% 55% at 82% 8%, rgba(249,181,27,0.16), transparent 70%),
+    var(--white);}
+  .hero-grid{display:grid;grid-template-columns:1.02fr 1fr;gap:56px;align-items:center;}
+  .hero h1{font-size:clamp(40px,5.4vw,68px);line-height:1.03;margin-bottom:22px;}
+  .hero h1 span{color:var(--yellow);-webkit-text-stroke:0;}
+  .hero p.lead{font-size:18px;max-width:460px;margin-bottom:34px;}
+  .hero-ctas{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:0;}
+  .hero-visual{position:relative;}
+  .hero-visual .frame{
+    position:relative;border-radius:28px;overflow:hidden;aspect-ratio:4/4.7;
+    box-shadow:var(--shadow-soft);
+  }
+  .hero-visual .frame img{width:100%;height:100%;object-fit:cover;}
+  .hero-visual .glow{
+    position:absolute;border-radius:50%;filter:blur(50px);z-index:-1;
+    background:radial-gradient(circle, rgba(249,181,27,0.55), transparent 70%);
+  }
+  .glow-1{width:340px;height:340px;top:-60px;right:-80px;}
+  .glow-2{width:260px;height:260px;bottom:-60px;left:-70px;background:radial-gradient(circle, rgba(255,215,114,0.5), transparent 70%);}
+  .float-card{
+    position:absolute;background:rgba(255,255,255,0.75);
+    backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    border:1px solid rgba(255,255,255,0.6);
+    border-radius:16px;padding:14px 18px;box-shadow:var(--shadow-card);
+    display:flex;align-items:center;gap:12px;
+  }
+  .float-card .num{font-family:var(--ff-display);font-weight:800;font-size:19px;}
+  .float-card .lbl{font-size:12px;color:var(--gray-mid);font-weight:500;}
+  .float-card .dot{width:38px;height:38px;border-radius:10px;background:var(--yellow-mist);display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .float-1{top:8%;left:-8%;animation:float 6s ease-in-out infinite;}
+  .float-2{bottom:20%;right:-10%;animation:float 6s ease-in-out infinite 1s;}
+  .float-3{bottom:-4%;left:14%;animation:float 6s ease-in-out infinite 2s;}
+  @keyframes float{0%,100%{transform:translateY(0);}50%{transform:translateY(-10px);}}
+  @media (prefers-reduced-motion: reduce){.float-card{animation:none;}}
+
+  /* ===== STATS BAR ===== */
+  .stats{background:var(--charcoal);padding:40px 0;}
+  .stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
+  .stat-item{text-align:center;color:var(--white);border-right:1px solid rgba(255,255,255,0.1);}
+  .stat-item:last-child{border-right:none;}
+  .stat-item .n{font-family:var(--ff-display);font-weight:800;font-size:clamp(24px,3vw,34px);color:var(--yellow);}
+  .stat-item .l{font-size:13px;color:rgba(255,255,255,0.65);margin-top:6px;font-weight:500;}
+
+  /* ===== SECTION GENERIC ===== */
+  .section{padding:100px 0;}
+  .section-alt{background:var(--gray-light);}
+  .section-head{max-width:640px;margin-bottom:56px;}
+  .section-head.center{margin-left:auto;margin-right:auto;text-align:center;}
+  .section-head p{margin-top:14px;font-size:17px;}
+
+  /* WHAT IS FITTNER — 3 cards */
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+  .feat-card{
+    background:var(--white);border:1px solid var(--line);border-radius:var(--radius-lg);
+    padding:36px 30px;transition:transform .3s ease, box-shadow .3s ease, border-color .3s ease;
+  }
+  .feat-card:hover{transform:translateY(-6px);box-shadow:var(--shadow-card);border-color:transparent;}
+  .icon-badge{
+    width:52px;height:52px;border-radius:14px;background:var(--yellow-mist);
+    display:flex;align-items:center;justify-content:center;margin-bottom:22px;
+  }
+  .icon-badge svg{width:24px;height:24px;stroke:var(--charcoal);}
+  .feat-card h3{font-size:19px;margin-bottom:10px;}
+  .feat-card p{font-size:14.5px;}
+
+  /* HOW IT WORKS */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:0;position:relative;}
+  .steps::before{content:'';position:absolute;top:26px;left:12%;right:12%;height:2px;background:repeating-linear-gradient(to right, var(--yellow) 0 8px, transparent 8px 16px);}
+  .step-item{text-align:left;padding-right:20px;position:relative;}
+  .step-num{
+    width:54px;height:54px;border-radius:50%;background:var(--yellow);color:var(--charcoal);
+    display:flex;align-items:center;justify-content:center;font-family:var(--ff-display);
+    font-weight:800;font-size:16px;margin-bottom:22px;position:relative;z-index:2;
+    box-shadow:0 8px 18px -8px rgba(249,181,27,.6);
+  }
+  .step-item h3{font-size:17px;margin-bottom:8px;}
+  .step-item p{font-size:14px;}
+
+  /* SPLIT SECTIONS (clients/trainers/gyms) */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center;}
+  .split-img{border-radius:var(--radius-lg);overflow:hidden;aspect-ratio:1/1.02;box-shadow:var(--shadow-card);}
+  .split-img img{width:100%;height:100%;object-fit:cover;}
+  .split-list{margin:26px 0 30px;display:flex;flex-direction:column;gap:14px;}
+  .split-list li{display:flex;align-items:flex-start;gap:12px;font-size:15px;color:var(--charcoal-soft);font-weight:500;}
+  .split-list svg{width:20px;height:20px;flex-shrink:0;stroke:var(--yellow);margin-top:1px;}
+  .split-list.on-dark li{color:rgba(255,255,255,0.88);}
+  .split-list.on-dark svg{stroke:var(--yellow);}
+
+  .section-dark{background:var(--charcoal);color:var(--white);}
+  .section-dark h2{color:var(--white);}
+  .section-dark p{color:rgba(255,255,255,0.62);}
+  .section-dark .eyebrow{color:var(--yellow);}
+
+  /* CAROUSEL / CARDS ROW */
+  .row-scroll{display:flex;gap:22px;overflow-x:auto;padding-bottom:14px;scroll-snap-type:x mandatory;}
+  .row-scroll::-webkit-scrollbar{height:6px;}
+  .row-scroll::-webkit-scrollbar-thumb{background:var(--line);border-radius:10px;}
+  .trainer-card{
+    min-width:250px;scroll-snap-align:start;background:var(--white);border:1px solid var(--line);
+    border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-card);transition:transform .3s ease;
+  }
+  .trainer-card:hover{transform:translateY(-6px);}
+  .trainer-card .ph{aspect-ratio:1/1;overflow:hidden;}
+  .trainer-card .ph img{width:100%;height:100%;object-fit:cover;}
+  .trainer-card .body{padding:20px;}
+  .trainer-card .tag{display:inline-block;background:var(--yellow-mist);color:var(--charcoal-soft);font-size:11.5px;font-weight:700;padding:4px 10px;border-radius:100px;margin-bottom:10px;letter-spacing:.02em;}
+  .trainer-card h3{font-size:17px;margin-bottom:4px;}
+  .trainer-card .meta{font-size:13px;color:var(--gray-mid);margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;}
+  .trainer-card .rating{color:var(--charcoal);font-weight:600;display:flex;align-items:center;gap:4px;}
+  .trainer-card .rating svg{width:14px;height:14px;fill:var(--yellow);stroke:var(--yellow);}
+  .mini-btn{display:block;text-align:center;padding:10px;border-radius:100px;border:1.5px solid var(--charcoal);font-size:13.5px;font-weight:600;transition:.25s;}
+  .mini-btn:hover{background:var(--charcoal);color:var(--white);}
+
+  .gym-card{min-width:300px;scroll-snap-align:start;border-radius:var(--radius-lg);overflow:hidden;position:relative;box-shadow:var(--shadow-card);aspect-ratio:4/5;}
+  .gym-card img{width:100%;height:100%;object-fit:cover;}
+  .gym-card .overlay{
+    position:absolute;inset:0;background:linear-gradient(to top, rgba(23,23,23,0.88) 0%, rgba(23,23,23,0.25) 45%, transparent 65%);
+    display:flex;flex-direction:column;justify-content:flex-end;padding:24px;
+  }
+  .gym-card h3{color:var(--white);font-size:19px;margin-bottom:4px;}
+  .gym-card .loc{color:rgba(255,255,255,0.75);font-size:13px;margin-bottom:10px;}
+  .gym-card .facilities{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px;}
+  .gym-card .facilities span{background:rgba(255,255,255,0.14);color:var(--white);font-size:11px;padding:4px 9px;border-radius:100px;border:1px solid rgba(255,255,255,0.2);}
+  .gym-card .row{display:flex;justify-content:space-between;align-items:center;}
+  .gym-card .stars{color:var(--yellow);font-size:13px;font-weight:700;display:flex;align-items:center;gap:4px;}
+  .gym-card .view{color:var(--white);font-size:13px;font-weight:700;border-bottom:1.5px solid var(--yellow);padding-bottom:2px;}
+
+  /* PROGRAMS */
+  .grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;}
+  .prog-card{border-radius:var(--radius-lg);overflow:hidden;position:relative;aspect-ratio:3/4;box-shadow:var(--shadow-card);}
+  .prog-card img{width:100%;height:100%;object-fit:cover;transition:transform .5s ease;}
+  .prog-card:hover img{transform:scale(1.06);}
+  .prog-card .overlay{position:absolute;inset:0;background:linear-gradient(to top, rgba(23,23,23,.9), rgba(23,23,23,0) 55%);display:flex;flex-direction:column;justify-content:flex-end;padding:22px;}
+  .prog-card h3{color:var(--white);font-size:19px;margin-bottom:12px;}
+  .prog-card a{display:inline-flex;align-items:center;gap:6px;background:var(--yellow);color:var(--charcoal);font-size:12.5px;font-weight:700;padding:8px 16px;border-radius:100px;width:fit-content;}
+
+  /* WHY FITTNER 6 cards */
+  .grid-6{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;}
+  .why-card{padding:30px 26px;border-radius:var(--radius-md);background:var(--white);border:1px solid var(--line);transition:.3s;}
+  .why-card:hover{border-color:var(--yellow);box-shadow:0 10px 26px -14px rgba(249,181,27,0.4);}
+  .why-card .icon-badge{background:var(--charcoal);}
+  .why-card .icon-badge svg{stroke:var(--yellow);}
+  .why-card h3{font-size:16.5px;margin-bottom:8px;}
+  .why-card p{font-size:13.8px;}
+
+  /* TESTIMONIALS */
+  .test-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+  .test-card{background:var(--white);border-radius:var(--radius-lg);padding:32px;border:1px solid var(--line);box-shadow:var(--shadow-card);}
+  .test-stars{color:var(--yellow);font-size:15px;margin-bottom:16px;letter-spacing:2px;}
+  .test-card p.quote{color:var(--charcoal-soft);font-size:15px;margin-bottom:22px;font-style:normal;}
+  .test-user{display:flex;align-items:center;gap:12px;}
+  .test-user img{width:44px;height:44px;border-radius:50%;object-fit:cover;}
+  .test-user .name{font-weight:700;font-size:14.5px;}
+  .test-user .role{font-size:12.5px;color:var(--gray-mid);}
+
+  /* PLATFORM PREVIEW */
+  .platform{background:var(--charcoal);border-radius:32px;padding:80px 60px;position:relative;overflow:hidden;}
+  .platform::before{content:'';position:absolute;width:500px;height:500px;background:radial-gradient(circle, rgba(249,181,27,0.22), transparent 70%);top:-160px;right:-140px;}
+  .platform-inner{position:relative;z-index:1;text-align:center;max-width:600px;margin:0 auto 50px;}
+  .platform-inner h2{color:var(--white);}
+  .platform-inner p{color:rgba(255,255,255,.65);margin-top:14px;}
+  .device-row{display:flex;align-items:flex-end;justify-content:center;gap:0;position:relative;z-index:1;}
+  .device{border-radius:16px;overflow:hidden;box-shadow:0 30px 60px -20px rgba(0,0,0,0.6);border:6px solid #232320;}
+  .device.desktop{width:56%;aspect-ratio:16/10;margin-right:-6%;z-index:1;}
+  .device.tablet{width:24%;aspect-ratio:3/4;margin-right:-4%;z-index:2;transform:translateY(4%);}
+  .device.mobile{width:15%;aspect-ratio:9/17.5;z-index:3;transform:translateY(8%);border-radius:22px;}
+  .device img{width:100%;height:100%;object-fit:cover;}
+
+  /* FINAL CTA */
+  .final-cta{
+    background:linear-gradient(120deg, var(--yellow) 0%, var(--yellow-soft) 100%);
+    border-radius:32px;padding:90px 40px;text-align:center;position:relative;overflow:hidden;
+  }
+  .final-cta::before{content:'';position:absolute;inset:0;background:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="100" height="100"><circle cx="2" cy="2" r="1.6" fill="%23171717" opacity="0.10"/></svg>');opacity:.5;}
+  .final-cta h2{position:relative;color:var(--charcoal);max-width:600px;margin:0 auto 16px;}
+  .final-cta p{position:relative;color:rgba(23,23,23,0.7);max-width:480px;margin:0 auto 34px;font-size:17px;}
+  .final-cta .ctas{position:relative;display:flex;gap:14px;justify-content:center;flex-wrap:wrap;}
+
+  /* FOOTER */
+  footer{background:var(--charcoal);color:rgba(255,255,255,0.7);padding:70px 0 30px;}
+  .footer-top{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px;padding-bottom:50px;border-bottom:1px solid rgba(255,255,255,0.1);}
+  .footer-brand .logo{color:var(--white);margin-bottom:14px;}
+  .footer-brand p{color:rgba(255,255,255,0.55);font-size:14px;max-width:260px;}
+  .footer-col h4{color:var(--white);font-size:14px;margin-bottom:18px;font-weight:700;}
+  .footer-col ul{display:flex;flex-direction:column;gap:11px;}
+  .footer-col a{font-size:14px;color:rgba(255,255,255,0.6);transition:color .2s;}
+  .footer-col a:hover{color:var(--yellow);}
+  .socials{display:flex;gap:10px;margin-top:20px;}
+  .socials a{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:center;transition:.25s;}
+  .socials a:hover{background:var(--yellow);}
+  .socials svg{width:16px;height:16px;stroke:var(--white);}
+  .socials a:hover svg{stroke:var(--charcoal);}
+  .footer-bottom{display:flex;justify-content:space-between;align-items:center;padding-top:26px;font-size:13px;color:rgba(255,255,255,0.45);flex-wrap:wrap;gap:14px;}
+  .footer-bottom .legal{display:flex;gap:22px;}
+  .footer-bottom a:hover{color:var(--white);}
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width:1024px){
+    .nav-links{display:none;}
+    .nav-links.open{position:absolute;top:78px;left:0;right:0;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:8px 20px;background:var(--white);border:1px solid var(--line);border-top:0;box-shadow:var(--shadow-card);}
+    .nav-links.open a{padding:12px 4px;}
+    .nav-links.open a::after{display:none;}
+    .burger{display:block;}
+    .hero-grid{grid-template-columns:1fr;}
+    .hero-visual{order:-1;max-width:420px;margin:0 auto;}
+    .grid-3,.grid-4,.grid-6,.test-grid{grid-template-columns:repeat(2,1fr);}
+    .split{grid-template-columns:1fr;gap:36px;}
+    .split-img{order:-1;}
+    .steps{grid-template-columns:repeat(2,1fr);row-gap:40px;}
+    .steps::before{display:none;}
+    .device.desktop{width:70%;}
+    .device.tablet,.device.mobile{display:none;}
+  }
+  @media (max-width:760px){
+    .nav-links{display:none;}
+    .nav-links.open{position:absolute;top:78px;left:0;right:0;display:flex;flex-direction:column;align-items:stretch;gap:0;padding:8px 20px;background:var(--white);border:1px solid var(--line);border-top:0;box-shadow:var(--shadow-card);}
+    .nav-links.open a{padding:12px 4px;}
+    .nav-links.open a::after{display:none;}
+    .burger{display:block;}
+    .wrap{padding:0 20px;}
+    .section{padding:70px 0;}
+    .hero{padding:44px 0 20px;}
+    .stats-grid{grid-template-columns:repeat(2,1fr);row-gap:26px;}
+    .stat-item{border-right:none;}
+    .grid-3,.grid-4,.grid-6,.test-grid{grid-template-columns:1fr;}
+    .footer-top{grid-template-columns:1fr 1fr;row-gap:34px;}
+    .platform{padding:56px 22px;}
+    .final-cta{padding:60px 24px;}
+    .float-card{padding:10px 14px;}
+    .float-1{left:-4%;}
+    .float-2{right:-4%;}
+    .footer-bottom{flex-direction:column;align-items:flex-start;}
+  }
+</style>
+</head>
+<body id="top">
+
+<!-- ===== NAVBAR ===== -->
+<header>
+  <div class="wrap nav">
+    <a href="/" class="logo" aria-label="Fittner Home">
+      <img src="/static/images/logo-horizontal.png" alt="Fittner" class="logo-img">
+    </a>
+    <nav class="nav-links" id="site-navigation">
+      <a href="/">Home</a>
+      <a href="#trainers">Find Trainers</a>
+      <a href="#gyms">Gyms</a>
+      <a href="#programs">Programs</a>
+      <a href="#about">About</a>
+    </nav>
+    <div class="nav-actions">
+      <a href="/client/login/" class="login">Log In</a>
+      <a href="/client/register/" class="btn btn-primary">Get Started</a>
+    </div>
+    <button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-navigation"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<!-- ===== HERO ===== -->
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-copy reveal">
+      <span class="eyebrow">Fitness Network</span>
+      <h1>YOUR FITNESS.<br>YOUR COMMUNITY.<br><span>YOUR WAY.</span></h1>
+      <p class="lead">Connect with trainers, discover gyms, follow personalized programs, and build a healthier lifestyle — all in one fitness network.</p>
+      <div class="hero-ctas">
+        <a href="/client/register/" class="btn btn-primary">Get Started</a>
+        <a href="#trainers" class="btn btn-outline">Explore Trainers</a>
+      </div>
+    </div>
+    <div class="hero-visual reveal">
+      <div class="glow glow-1"></div>
+      <div class="glow glow-2"></div>
+      <div class="frame">
+        <img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=900&q=80&auto=format&fit=crop" alt="Trainer coaching a client in a modern gym">
+      </div>
+      <div class="float-card float-1"><span class="dot"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M11 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" stroke="#171717" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><div class="num">12K+</div><div class="lbl">Trainers</div></div></div>
+      <div class="float-card float-2"><span class="dot"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6" stroke="#171717" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><div class="num">500+</div><div class="lbl">Gyms</div></div></div>
+      <div class="float-card float-3"><span class="dot"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M11 11a4 4 0 100-8 4 4 0 000 8z" stroke="#171717" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><div class="num">25K+</div><div class="lbl">Members</div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== STATS BAR ===== -->
+<section class="stats">
+  <div class="wrap stats-grid">
+    <div class="stat-item"><div class="n">25K+</div><div class="l">Active Members</div></div>
+    <div class="stat-item"><div class="n">12K+</div><div class="l">Verified Trainers</div></div>
+    <div class="stat-item"><div class="n">500+</div><div class="l">Partner Gyms</div></div>
+    <div class="stat-item"><div class="n">50K+</div><div class="l">Workouts Completed</div></div>
+  </div>
+</section>
+
+<!-- ===== WHAT IS FITTNER ===== -->
+<section class="section" id="about">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">What is Fittner</span>
+      <h2>Everything You Need to Move Forward.</h2>
+      <p>Fittner is a fitness ecosystem that brings clients, trainers, and gyms together — matching real people with the right guidance, the right space, and the right program.</p>
+    </div>
+    <div class="grid-3">
+      <div class="feat-card reveal">
+        <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z" stroke="#171717" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>Find Your Trainer</h3>
+        <p>Search verified professionals by specialty, location, and rating, and message them directly to get started.</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6" stroke="#171717" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>Discover Your Gym</h3>
+        <p>Browse partner gyms near you, compare facilities, and find the space that fits how you like to train.</p>
+      </div>
+      <div class="feat-card reveal">
+        <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" stroke="#171717" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>Build Your Fitness Journey</h3>
+        <p>Follow a personalized program, track your progress, and stay connected to a community that keeps you moving.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== HOW FITTNER WORKS ===== -->
+<section class="section section-alt">
+  <div class="wrap">
+    <div class="section-head center reveal" style="margin-left:auto;margin-right:auto;">
+      <span class="eyebrow" style="justify-content:center;">How It Works</span>
+      <h2>Four Steps to Your Fit.</h2>
+    </div>
+    <div class="steps">
+      <div class="step-item reveal">
+        <div class="step-num">01</div>
+        <h3>Create Your Profile</h3>
+        <p>Tell us your goals, schedule, and training style so we can find your match.</p>
+      </div>
+      <div class="step-item reveal">
+        <div class="step-num">02</div>
+        <h3>Find Your Perfect Match</h3>
+        <p>Get matched with trainers and gyms suited to your goals and location.</p>
+      </div>
+      <div class="step-item reveal">
+        <div class="step-num">03</div>
+        <h3>Start Your Fitness Journey</h3>
+        <p>Book sessions, join programs, and take your first step with confidence.</p>
+      </div>
+      <div class="step-item reveal">
+        <div class="step-num">04</div>
+        <h3>Track Your Progress</h3>
+        <p>Log workouts, watch your milestones stack up, and stay accountable.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOR CLIENTS ===== -->
+<section class="section">
+  <div class="wrap split">
+    <div class="split-img reveal">
+      <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=800&q=80&auto=format&fit=crop" alt="Client training with focus in a bright studio">
+    </div>
+    <div class="reveal">
+      <span class="eyebrow">For Clients</span>
+      <h2>Your Fitness Journey Starts Here.</h2>
+      <ul class="split-list">
+        <li><svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Discover verified trainers</li>
+        <li><svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Find nearby gyms</li>
+        <li><svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Personalized fitness programs</li>
+        <li><svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Track your progress</li>
+        <li><svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Connect with your fitness community</li>
+      </ul>
+      <a href="/client/register/" class="btn btn-primary">Start Your Journey</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOR TRAINERS ===== -->
+<section class="section section-dark">
+  <div class="wrap split">
+    <div class="reveal">
+      <span class="eyebrow">For Trainers</span>
+      <h2>Turn Your Expertise Into Impact.</h2>
+      <ul class="split-list on-dark">
+        <li><svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Create a professional trainer profile</li>
+        <li><svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Showcase your certifications</li>
+        <li><svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Manage your clients in one place</li>
+        <li><svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Offer fitness programs</li>
+        <li><svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Build your personal brand</li>
+        <li><svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Grow your fitness business</li>
+      </ul>
+        <a href="/trainer/register/" class="btn btn-primary">Join as a Trainer</a>
+    </div>
+    <div class="split-img reveal">
+      <img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?w=800&q=80&auto=format&fit=crop" alt="Personal trainer guiding a client through strength training">
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOR GYMS ===== -->
+<section class="section">
+  <div class="wrap split">
+    <div class="split-img reveal">
+      <img src="https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=800&q=80&auto=format&fit=crop" alt="Modern gym interior with equipment">
+    </div>
+    <div class="reveal">
+      <span class="eyebrow">For Gyms</span>
+      <h2>Bring Your Gym Into The Digital Fitness Network.</h2>
+      <ul class="split-list">
+        <li><svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Digital gym profile</li>
+        <li><svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Showcase your facilities</li>
+        <li><svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Manage memberships</li>
+        <li><svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Connect with trainers</li>
+        <li><svg viewBox="0 0 24 24" fill="none"><path d="M20 6L9 17l-5-5" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Reach new customers</li>
+      </ul>
+        <a href="/gym/register/" class="btn btn-primary">Register Your Gym</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FEATURED TRAINERS ===== -->
+<section class="section section-alt" id="trainers">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Featured Trainers</span>
+      <h2>Meet Fittner's Top Coaches.</h2>
+    </div>
+    <div class="row-scroll reveal">
+      <div class="trainer-card">
+        <div class="ph"><img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=400&q=80&auto=format&fit=crop" alt="Trainer Maya Ellison"></div>
+        <div class="body">
+          <span class="tag">Strength Training</span>
+          <h3>Maya Ellison</h3>
+          <div class="meta"><span>Austin, TX</span><span class="rating"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>4.9</span></div>
+          <a href="/clients/trainers/" class="mini-btn">Browse Trainers</a>
+        </div>
+      </div>
+      <div class="trainer-card">
+        <div class="ph"><img src="https://images.unsplash.com/photo-1594381898411-846e7d193883?w=400&q=80&auto=format&fit=crop" alt="Trainer Jordan Blake"></div>
+        <div class="body">
+          <span class="tag">Weight Loss</span>
+          <h3>Jordan Blake</h3>
+          <div class="meta"><span>Denver, CO</span><span class="rating"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>4.8</span></div>
+          <a href="/clients/trainers/" class="mini-btn">Browse Trainers</a>
+        </div>
+      </div>
+      <div class="trainer-card">
+        <div class="ph"><img src="https://images.unsplash.com/photo-1544367567-0f2fcb009e0b?w=400&q=80&auto=format&fit=crop" alt="Trainer Priya Nair"></div>
+        <div class="body">
+          <span class="tag">Yoga</span>
+          <h3>Priya Nair</h3>
+          <div class="meta"><span>San Diego, CA</span><span class="rating"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>5.0</span></div>
+          <a href="/clients/trainers/" class="mini-btn">Browse Trainers</a>
+        </div>
+      </div>
+      <div class="trainer-card">
+        <div class="ph"><img src="https://images.unsplash.com/photo-1567013127542-490d757e51fc?w=400&q=80&auto=format&fit=crop" alt="Trainer Diego Ramos"></div>
+        <div class="body">
+          <span class="tag">CrossFit</span>
+          <h3>Diego Ramos</h3>
+          <div class="meta"><span>Miami, FL</span><span class="rating"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>4.7</span></div>
+          <a href="/clients/trainers/" class="mini-btn">Browse Trainers</a>
+        </div>
+      </div>
+      <div class="trainer-card">
+        <div class="ph"><img src="https://images.unsplash.com/photo-1552674605-db6ffd4facb5?w=400&q=80&auto=format&fit=crop" alt="Trainer Sofia Marsh"></div>
+        <div class="body">
+          <span class="tag">Nutrition</span>
+          <h3>Sofia Marsh</h3>
+          <div class="meta"><span>Portland, OR</span><span class="rating"><svg viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 21 12 17.77 5.82 21 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>4.9</span></div>
+          <a href="/clients/trainers/" class="mini-btn">Browse Trainers</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FEATURED GYMS ===== -->
+<section class="section" id="gyms">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Featured Gyms</span>
+      <h2>Spaces Built for Every Goal.</h2>
+    </div>
+    <div class="row-scroll reveal">
+      <div class="gym-card">
+        <img src="https://images.unsplash.com/photo-1571902943202-507ec2618e8f?w=600&q=80&auto=format&fit=crop" alt="Iron Yard Strength gym">
+        <div class="overlay">
+          <h3>Iron Yard Strength</h3>
+          <div class="loc">Brooklyn, NY</div>
+          <div class="facilities"><span>Free Weights</span><span>Sauna</span><span>Classes</span></div>
+          <div class="row"><span class="stars">★ 4.8</span><a href="/clients/gyms/" class="view">Browse Gyms →</a></div>
+        </div>
+      </div>
+      <div class="gym-card">
+        <img src="https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=600&q=80&auto=format&fit=crop" alt="Pulse Fitness Studio gym">
+        <div class="overlay">
+          <h3>Pulse Fitness Studio</h3>
+          <div class="loc">Chicago, IL</div>
+          <div class="facilities"><span>Cardio</span><span>Pool</span><span>Recovery</span></div>
+          <div class="row"><span class="stars">★ 4.9</span><a href="/clients/gyms/" class="view">Browse Gyms →</a></div>
+        </div>
+      </div>
+      <div class="gym-card">
+        <img src="https://images.unsplash.com/photo-1637666062954-0996e73bd3b6?w=600&q=80&auto=format&fit=crop" alt="Summit Athletic Club gym">
+        <div class="overlay">
+          <h3>Summit Athletic Club</h3>
+          <div class="loc">Salt Lake City, UT</div>
+          <div class="facilities"><span>CrossFit</span><span>Courts</span><span>Childcare</span></div>
+          <div class="row"><span class="stars">★ 4.7</span><a href="/clients/gyms/" class="view">Browse Gyms →</a></div>
+        </div>
+      </div>
+      <div class="gym-card">
+        <img src="https://images.unsplash.com/photo-1558611848-73f7eb4001a1?w=600&q=80&auto=format&fit=crop" alt="Coastal Performance Gym">
+        <div class="overlay">
+          <h3>Coastal Performance</h3>
+          <div class="loc">San Diego, CA</div>
+          <div class="facilities"><span>Turf Field</span><span>Sled Track</span><span>Yoga</span></div>
+          <div class="row"><span class="stars">★ 4.9</span><a href="/clients/gyms/" class="view">Browse Gyms →</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FITNESS PROGRAMS ===== -->
+<section class="section section-alt" id="programs">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <span class="eyebrow">Programs</span>
+      <h2>Programs Built Around You.</h2>
+    </div>
+    <div class="grid-4 reveal">
+      <div class="prog-card">
+        <img src="https://images.unsplash.com/photo-1571019613576-2b22c76fd955?w=500&q=80&auto=format&fit=crop" alt="Weight loss program">
+        <div class="overlay"><h3>Weight Loss</h3><a href="/client/register/">Start Program</a></div>
+      </div>
+      <div class="prog-card">
+        <img src="https://images.unsplash.com/photo-1583454110551-21f2fa2afe61?w=500&q=80&auto=format&fit=crop" alt="Muscle building program">
+        <div class="overlay"><h3>Muscle Building</h3><a href="/client/register/">Start Program</a></div>
+      </div>
+      <div class="prog-card">
+        <img src="https://images.unsplash.com/photo-1517963879433-6ad2b056d712?w=500&q=80&auto=format&fit=crop" alt="Strength program">
+        <div class="overlay"><h3>Strength</h3><a href="/client/register/">Start Program</a></div>
+      </div>
+      <div class="prog-card">
+        <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=500&q=80&auto=format&fit=crop" alt="General fitness program">
+        <div class="overlay"><h3>General Fitness</h3><a href="/client/register/">Start Program</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== WHY FITTNER ===== -->
+<section class="section">
+  <div class="wrap">
+    <div class="section-head center reveal">
+      <span class="eyebrow" style="justify-content:center;">Why Fittner</span>
+      <h2>More Than Fitness. It's Your Network.</h2>
+    </div>
+    <div class="grid-6 reveal">
+      <div class="why-card">
+        <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none"><path d="M12 22s8-4.5 8-11V5l-8-3-8 3v6c0 6.5 8 11 8 11z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>Verified Professionals</h3>
+        <p>Every trainer is vetted so you can train with confidence.</p>
+      </div>
+      <div class="why-card">
+        <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2M12 11a4 4 0 100-8 4 4 0 000 8z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>Personalized Experiences</h3>
+        <p>Programs and matches shaped around your goals, not generic plans.</p>
+      </div>
+      <div class="why-card">
+        <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none"><path d="M17 21v-2a4 4 0 00-4-4H7a4 4 0 00-4 4v2M11 11a4 4 0 100-8 4 4 0 000 8zM23 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>Fitness Community</h3>
+        <p>Join a network of people who show up for each other, not just workouts.</p>
+      </div>
+      <div class="why-card">
+        <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none"><path d="M21 21l-4.35-4.35M19 11a8 8 0 11-16 0 8 8 0 0116 0z" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>Smart Discovery</h3>
+        <p>Find the right trainer or gym faster with matching built for you.</p>
+      </div>
+      <div class="why-card">
+        <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none"><path d="M3 3v18h18M7 15l4-6 4 3 5-8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>Progress Tracking</h3>
+        <p>Visualize milestones and stay motivated with real data on your journey.</p>
+      </div>
+      <div class="why-card">
+        <div class="icon-badge"><svg viewBox="0 0 24 24" fill="none"><path d="M4 4h16v16H4V4zM4 10h16M10 4v16" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h3>All-in-One Platform</h3>
+        <p>Trainers, gyms, and programs — everything fitness, in one place.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== TESTIMONIALS ===== -->
+<section class="section section-alt">
+  <div class="wrap">
+    <div class="section-head center reveal">
+      <span class="eyebrow" style="justify-content:center;">Testimonials</span>
+      <h2>Real People. Real Progress.</h2>
+    </div>
+    <div class="test-grid reveal">
+      <div class="test-card">
+        <div class="test-stars">★★★★★</div>
+        <p class="quote">Fittner matched me with a trainer who actually understood my schedule and goals. Six months in, I've never been more consistent.</p>
+        <div class="test-user">
+          <img src="https://randomuser.me/api/portraits/women/44.jpg" alt="Amara Whitfield">
+          <div><div class="name">Amara Whitfield</div><div class="role">Member since 2025</div></div>
+        </div>
+      </div>
+      <div class="test-card">
+        <div class="test-stars">★★★★★</div>
+        <p class="quote">As a trainer, Fittner gave me the tools to manage clients and grow my business without needing five different apps.</p>
+        <div class="test-user">
+          <img src="https://randomuser.me/api/portraits/men/32.jpg" alt="Marcus Delaney">
+          <div><div class="name">Marcus Delaney</div><div class="role">Certified Trainer</div></div>
+        </div>
+      </div>
+      <div class="test-card">
+        <div class="test-stars">★★★★★</div>
+        <p class="quote">We onboarded our whole gym onto Fittner and started reaching new members within weeks. The platform just works.</p>
+        <div class="test-user">
+          <img src="https://randomuser.me/api/portraits/women/68.jpg" alt="Elena Torres">
+          <div><div class="name">Elena Torres</div><div class="role">Gym Owner, Summit Athletic Club</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PLATFORM PREVIEW ===== -->
+<section class="section">
+  <div class="wrap">
+    <div class="platform reveal">
+      <div class="platform-inner">
+        <span class="eyebrow" style="justify-content:center;">Platform Preview</span>
+        <h2>Your Fitness Network, Wherever You Go.</h2>
+        <p>Manage bookings, message trainers, and track progress from desktop, tablet, or mobile.</p>
+      </div>
+      <div class="device-row">
+        <div class="device desktop"><img src="https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=800&q=80&auto=format&fit=crop" alt="Fittner platform on desktop"></div>
+        <div class="device tablet"><img src="https://images.unsplash.com/photo-1518611012118-696072aa579a?w=400&q=80&auto=format&fit=crop" alt="Fittner platform on tablet"></div>
+        <div class="device mobile"><img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=300&q=80&auto=format&fit=crop" alt="Fittner platform on mobile"></div>
+      </div>
+      <div style="text-align:center;margin-top:44px;position:relative;z-index:1;">
+        <a href="/client/register/" class="btn btn-primary">Get Started Today</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FINAL CTA ===== -->
+<section class="section" style="padding-top:20px;">
+  <div class="wrap">
+    <div class="final-cta reveal">
+      <h2>Ready to Find Your Fit?</h2>
+      <p>Join the fitness network that connects you with the right people, places and programs.</p>
+      <div class="ctas">
+        <a href="/client/register/" class="btn btn-dark">Get Started</a>
+        <a href="/clients/trainers/" class="btn btn-outline" style="border-color:var(--charcoal);">Explore Fittner</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="wrap">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <a href="/" class="logo" aria-label="Fittner Home">
+          <img src="/static/images/logo-horizontal-white.png" alt="Fittner" class="footer-logo-img">
+        </a>
+        <p>Where Everyone Fits In.</p>
+        <div class="socials">
+          <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" stroke-width="1.6"/><circle cx="12" cy="12" r="4" stroke-width="1.6"/><circle cx="17.5" cy="6.5" r="1" fill="white" stroke="none"/></svg></a>
+          <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="none"><path d="M14 9h3V6h-3a4 4 0 00-4 4v2H7v3h3v6h3v-6h3l1-3h-4v-2a1 1 0 011-1z" stroke-width="1.4" stroke-linejoin="round"/></svg></a>
+          <a href="#" aria-label="LinkedIn"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="3" stroke-width="1.6"/><path d="M7 10v7M7 7v.01M11 17v-4a2 2 0 014 0v4M11 13v4" stroke-width="1.6" stroke-linecap="round"/></svg></a>
+          <a href="#" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="none"><rect x="2" y="6" width="20" height="12" rx="4" stroke-width="1.6"/><path d="M10 9.5l5 2.5-5 2.5v-5z" stroke-width="1.2" stroke-linejoin="round"/></svg></a>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Platform</h4>
+        <ul>
+          <li><a href="/client/register/">For Clients</a></li>
+          <li><a href="/trainer/register/">For Trainers</a></li>
+          <li><a href="/gym/register/">For Gyms</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Company</h4>
+        <ul>
+          <li><a href="#about">About</a></li>
+          <li><a href="#">Contact</a></li>
+          <li><a href="#about">FAQ</a></li>
+        </ul>
+      </div>
+      <div class="footer-col">
+        <h4>Resources</h4>
+        <ul>
+          <li><a href="/clients/trainers/">Find Trainers</a></li>
+          <li><a href="/clients/gyms/">Browse Gyms</a></li>
+          <li><a href="#programs">Programs</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 Fittner. All rights reserved.</span>
+      <div class="legal">
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms &amp; Conditions</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const menuButton = document.querySelector('.burger');
+  const navigation = document.getElementById('site-navigation');
+  menuButton.addEventListener('click', () => {
+    const isOpen = navigation.classList.toggle('open');
+    menuButton.setAttribute('aria-expanded', String(isOpen));
+  });
+  navigation.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      navigation.classList.remove('open');
+      menuButton.setAttribute('aria-expanded', 'false');
+    });
+  });
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if(e.isIntersecting){ e.target.classList.add('in'); observer.unobserve(e.target); } });
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Handle Google OAuth errors (e.g. wrong_role)
+  (() => {
+    const params = new URLSearchParams(window.location.search);
+    const err = params.get('google_error');
+    if (!err) return;
+
+    const role = (params.get('role') || '').toUpperCase();
+    const roleNames = { CLIENT: 'Client', TRAINER: 'Trainer', GYM: 'Gym' };
+    const roleUrls = { CLIENT: '/client/login/', TRAINER: '/trainer/login/', GYM: '/gym/login/' };
+
+    let title = 'Sign-In Notice';
+    let message = 'Unable to complete Google sign-in. Please try again.';
+    let actionBtn = '';
+
+    if (err === 'wrong_role') {
+      const correctRole = roleNames[role] || role || 'different';
+      const targetUrl = roleUrls[role] || '/';
+      title = `Account Registered as ${correctRole}`;
+      message = `This Google account is already registered as a <strong>${correctRole}</strong> on Fittner. Please log in using the ${correctRole} portal.`;
+      actionBtn = `<a href="${targetUrl}" style="display:inline-block;padding:12px 24px;background:#F9B51B;color:#171717;font-weight:700;border-radius:12px;text-decoration:none;margin-top:14px;box-shadow:0 8px 20px rgba(249,181,27,0.3);">Go to ${correctRole} Login &rarr;</a>`;
+    } else if (err === 'email_exists') {
+      title = 'Account Already Exists';
+      message = 'An account with this email address already exists. Please log in with your email and password.';
+    } else if (err === 'no_token_data' || err === 'jwt_error') {
+      title = 'Session Expired';
+      message = 'Authentication could not be completed. Please try signing in again.';
+    }
+
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,0.65);backdrop-filter:blur(6px);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px;';
+    overlay.innerHTML = `
+      <div style="background:#1C1F26;color:#fff;border:1px solid rgba(255,255,255,0.14);padding:32px 28px;border-radius:20px;max-width:440px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,0.6);text-align:center;">
+        <div style="width:52px;height:52px;border-radius:50%;background:rgba(249,181,27,0.15);color:#F9B51B;display:inline-flex;align-items:center;justify-content:center;font-size:24px;margin-bottom:16px;">!</div>
+        <h3 style="font-size:20px;font-weight:800;margin-bottom:10px;font-family:'Plus Jakarta Sans',sans-serif;">${title}</h3>
+        <p style="font-size:14px;color:#94a3b8;line-height:1.6;margin-bottom:8px;">${message}</p>
+        <div>
+          ${actionBtn}
+          <div style="margin-top:14px;">
+            <button id="close-oauth-modal" style="background:transparent;border:none;color:#64748b;font-size:13px;cursor:pointer;text-decoration:underline;">Dismiss</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+    document.getElementById('close-oauth-modal').addEventListener('click', () => {
+      overlay.remove();
+      window.history.replaceState({}, document.title, window.location.pathname);
+    });
+  })();
+</script>
+</body>
+</html>

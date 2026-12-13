@@ -1,0 +1,35 @@
+.form-side:has(.register-form-wrap) { overflow-y: auto; }
+.form-side:has(.register-form-wrap) .form-wrap { max-width: 440px; }
+.register-form-wrap { width: 100%; padding: 22px 0; }
+.register-form-wrap .role-switch { margin-bottom: 24px; }
+.register-form-wrap .form-head { margin-bottom: 22px; }
+.register-form-wrap .form-head h1 { font-size: 28px; }
+.register-form-wrap form { width: 100%; }
+.register-form-wrap .field { margin-bottom: 15px; }
+.register-form-wrap .field-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; }
+.register-form-wrap .input-wrap > svg { top: 18px; transform: none; }
+.register-form-wrap .field input { min-height: 48px; }
+.register-form-wrap .toggle-pw { top: 7px; transform: none; }
+.register-form-wrap .terms-row { margin: 17px 0 18px; }
+.register-form-wrap .terms-row .checkbox { align-items: flex-start; gap: 9px; font-size: 12px; line-height: 1.55; }
+.register-form-wrap .terms-row .checkbox input { width: 16px; height: 16px; flex: 0 0 auto; margin-top: 2px; accent-color: var(--yellow-deep); }
+.register-form-wrap .terms-row a { color: var(--ink); font-weight: 700; text-decoration: underline; text-decoration-color: var(--yellow); text-underline-offset: 3px; }
+.register-form-wrap .form-error,
+.register-form-wrap .form-success { margin: 0 0 14px; padding: 11px 13px; border: 1px solid; border-radius: 7px; font-size: 13px; line-height: 1.5; }
+.register-form-wrap .form-error { border-color: #e7b8aa; color: #8d2e20; background: #fff4f0; }
+.register-form-wrap .form-success { border-color: #b7ddc2; color: #176b3d; background: #effaf2; }
+.register-form-wrap .form-error[hidden],
+.register-form-wrap .form-success[hidden] { display: none; }
+.register-form-wrap .btn-submit { margin: 0; }
+.register-checklist { display: flex; flex-direction: column; gap: 12px; margin: 0 0 28px; padding: 0; }
+.register-checklist li { display: flex; align-items: center; gap: 10px; color: rgba(255, 255, 255, .82); font-size: 13px; font-weight: 500; line-height: 1.45; }
+.register-tick { width: 16px; height: 16px; flex: 0 0 auto; background: var(--yellow); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); }
+
+@media (max-width: 700px) {
+    .register-form-wrap { padding: 8px 0 28px; }
+}
+
+@media (max-width: 480px) {
+    .register-form-wrap .form-head h1 { font-size: 25px; }
+    .register-form-wrap .field-row { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}

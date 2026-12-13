@@ -1,0 +1,40 @@
+﻿{% extends "base.html" %}
+{% load static %}
+{% block title %}Payment History | Fittner{% endblock %}
+{% block page_heading %}Payment History{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/client_payments.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="fc-page">
+  <div id="loading-state" class="fc-state fc-state--loading" role="status" aria-live="polite">Loading payments...</div>
+  <div id="error-state" class="fc-state fc-state--error" role="alert" hidden></div>
+
+  <div id="payments-content" hidden>
+    <div class="fc-card">
+      <div class="fc-table-scroll">
+        <table class="fc-table">
+          <thead>
+            <tr>
+              <th scope="col">Date</th>
+              <th scope="col">Booking</th>
+              <th scope="col">Amount</th>
+              <th scope="col">Method</th>
+              <th scope="col">Status</th>
+              <th scope="col">Transaction ID</th>
+            </tr>
+          </thead>
+          <tbody id="payments-body"></tbody>
+        </table>
+      </div>
+      <div id="empty-msg" class="fc-empty" hidden>No payments yet.</div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/client/payments.js' %}"></script>
+{% endblock %}

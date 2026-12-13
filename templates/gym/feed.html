@@ -1,0 +1,35 @@
+{% extends "gym_base.html" %}
+{% load static %}
+
+{% block title %}Community Feed | Fittner Gym{% endblock %}
+{% block page_heading %}Fitness Community Feed{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/gym/gym_feed.css' %}">
+
+<div class="fg-page">
+    <!-- Create Post Box -->
+    <section class="fg-card fg-card--accent" aria-labelledby="fg-post-title">
+        <h3 id="fg-post-title" class="fg-card__title">Post Facility Announcements or Events</h3>
+        <form id="createPostForm">
+            <label class="fg-sr-only" for="post-content-input">Post content</label>
+            <textarea id="post-content-input" class="fg-input fg-field--mb" rows="3" placeholder="Share upcoming workshops, club updates, new equipment, or member achievements..." required></textarea>
+            <div class="fg-form-foot">
+                <label class="fg-file-label">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    Add Photo: <input type="file" id="post-image-input" accept="image/*">
+                </label>
+                <button type="submit" id="btn-submit-post" class="fg-btn fg-btn--dark">Post</button>
+            </div>
+        </form>
+    </section>
+
+    <div id="loading-state" class="fg-state fg-state--loading" role="status" aria-live="polite">Loading feed...</div>
+    <div id="error-state" class="fg-state fg-state--error" role="alert" hidden></div>
+    <div id="feed-posts-list"></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/gym/feed.js' %}"></script>
+{% endblock %}

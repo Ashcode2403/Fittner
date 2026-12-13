@@ -1,0 +1,29 @@
+﻿{% extends "base.html" %}
+{% load static %}
+{% block title %}Checkout | Fittner{% endblock %}
+{% block page_heading %}Checkout{% endblock %}
+{% block content %}
+<script>const BOOKING_ID = window.location.pathname.split('/').filter(Boolean).at(-1);</script>
+<div id="loading-state" style="padding:3rem;text-align:center;color:var(--gray-500)">Loading...</div>
+<div id="error-state" hidden style="padding:3rem;text-align:center;color:#ef4444"></div>
+<div id="checkout-content" hidden style="max-width:560px">
+  <div style="background:#fff;border:1px solid var(--gray-200);border-radius:12px;padding:2rem;margin-bottom:1.5rem">
+    <h3 style="margin-top:0">Booking Summary</h3>
+    <div id="summary-rows"></div>
+  </div>
+  <div style="background:#fff;border:1px solid var(--gray-200);border-radius:12px;padding:2rem;margin-bottom:1.5rem">
+    <h3 style="margin-top:0">Payment</h3>
+    <!-- PENDING BACKEND: Razorpay not integrated -->
+    <p style="color:var(--gray-600);font-size:.875rem">Online payment via Razorpay is coming soon. You can mark this booking as cash payment for now.</p>
+    <button id="pay-cash-btn" style="background:var(--gray-900);color:#fff;border:none;padding:.875rem 2rem;border-radius:8px;font-weight:600;cursor:pointer;width:100%">Confirm (Cash Payment)</button>
+    <div id="pay-error" style="color:#ef4444;margin-top:.75rem;font-size:.875rem"></div>
+  </div>
+  <div id="success-msg" hidden style="background:#d1fae5;color:#065f46;padding:1.5rem;border-radius:12px;text-align:center">
+    <strong>Booking confirmed!</strong><br>
+    <a href="/clients/bookings/" style="color:#065f46;margin-top:.5rem;display:inline-block">View My Bookings &rarr;</a>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script type="module" src="{% static 'js/client/checkout.js' %}"></script>
+{% endblock %}

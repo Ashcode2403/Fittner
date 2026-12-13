@@ -1,0 +1,157 @@
+{% extends "admin_base.html" %}
+{% load static %}
+{% block title %}Booking Management | Fittner Admin{% endblock %}
+{% block page_heading %}Booking Management{% endblock %}
+{% block content %}
+
+<div class="ap-section-header">
+  <div>
+    <div class="ap-section-title">All Platform Bookings</div>
+    <div class="ap-section-sub">Monitor, filter, and administratively cancel bookings.</div>
+  </div>
+</div>
+
+<div class="ap-filters">
+  <input type="text" id="filter-search" class="ap-filter-input" placeholder="Search by client or trainer email…">
+  <select id="filter-status" class="ap-filter-select">
+    <option value="">All Statuses</option>
+    <option value="PENDING">Pending</option>
+    <option value="CONFIRMED">Confirmed</option>
+    <option value="COMPLETED">Completed</option>
+    <option value="CANCELLED">Cancelled</option>
+  </select>
+  <input type="date" id="filter-date-from" class="ap-filter-input" style="min-width:0;width:auto" title="From date">
+  <input type="date" id="filter-date-to"   class="ap-filter-input" style="min-width:0;width:auto" title="To date">
+  <button class="ap-btn ap-btn--ghost" id="btn-filter">
+    <svg viewBox="0 0 24 24"><path d="M3 6h18M6 12h12M9 18h6"/></svg>Filter
+  </button>
+</div>
+
+<div class="ap-card ap-card--no-pad">
+  <div id="bk-loading" class="ap-state"><div class="ap-spinner"></div>Loading bookings…</div>
+  <div id="bk-empty"   class="ap-state" style="display:none">No bookings found.</div>
+  <div class="ap-table-wrap" id="bk-table-wrap" style="display:none">
+    <table class="ap-table">
+      <thead>
+        <tr><th>ID</th><th>Client</th><th>Trainer</th><th>Service</th><th>Date</th><th>Price</th><th>Status</th><th>Actions</th></tr>
+      </thead>
+      <tbody id="bk-tbody"></tbody>
+    </table>
+  </div>
+  <div class="ap-pagination" id="bk-pagination" style="padding:16px 20px;display:none">
+    <span class="ap-pagination-info" id="bk-page-info"></span>
+    <button class="ap-page-btn" id="bk-prev">‹ Prev</button>
+    <span id="bk-page-cur" style="font-size:13px;color:var(--admin-text-muted)"></span>
+    <button class="ap-page-btn" id="bk-next">Next ›</button>
+  </div>
+</div>
+
+<!-- Cancel Modal -->
+<div class="ap-modal-backdrop" id="cancel-modal" role="dialog" aria-modal="true">
+  <div class="ap-modal" style="max-width:440px">
+    <div class="ap-modal-title">Cancel Booking <button class="ap-modal-close" onclick="closeModal('cancel-modal')">✕</button></div>
+    <div class="ap-modal-body">
+      <p style="color:var(--admin-text-muted);font-size:13.5px;margin-bottom:14px">The client and trainer will be notified by email.</p>
+      <input type="hidden" id="cancel-bid">
+      <div class="ap-form-group">
+        <label class="ap-form-label">Cancellation Reason *</label>
+        <textarea id="cancel-reason" class="ap-form-textarea" rows="3" placeholder="State the administrative reason…"></textarea>
+      </div>
+    </div>
+    <div class="ap-modal-actions">
+      <button class="ap-btn ap-btn--ghost" onclick="closeModal('cancel-modal')">Back</button>
+      <button class="ap-btn ap-btn--danger" id="cancel-confirm-btn">Cancel Booking</button>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+const state = { page: 1, pageSize: 20, total: 0, totalPages: 1 };
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+async function loadBookings() {
+  const search   = document.getElementById('filter-search').value.trim();
+  const bstatus  = document.getElementById('filter-status').value;
+  const dateFrom = document.getElementById('filter-date-from').value;
+  const dateTo   = document.getElementById('filter-date-to').value;
+
+  let url = `/api/v1/admin/bookings/?page=${state.page}&page_size=${state.pageSize}`;
+  if (search)   url += '&search='    + encodeURIComponent(search);
+  if (bstatus)  url += '&status='    + bstatus;
+  if (dateFrom) url += '&date_from=' + dateFrom;
+  if (dateTo)   url += '&date_to='   + dateTo;
+
+  document.getElementById('bk-loading').style.display = 'flex';
+  document.getElementById('bk-table-wrap').style.display = 'none';
+  document.getElementById('bk-empty').style.display = 'none';
+  document.getElementById('bk-pagination').style.display = 'none';
+
+  const res = await AP.apiFetch(url);
+  if (!res) return;
+  const data = await res.json();
+  document.getElementById('bk-loading').style.display = 'none';
+
+  if (!data.results || data.results.length === 0) {
+    document.getElementById('bk-empty').style.display = 'flex';
+    return;
+  }
+
+  state.total = data.count; state.totalPages = data.total_pages;
+
+  document.getElementById('bk-tbody').innerHTML = data.results.map(b => `
+    <tr>
+      <td class="muted">#${b.id}</td>
+      <td>${b.client_name || b.client_email}<div style="font-size:11px;color:var(--admin-text-muted)">${b.client_name ? b.client_email : ''}</div></td>
+      <td class="muted">${b.trainer_email || '—'}</td>
+      <td>${b.service_name || '—'}</td>
+      <td class="muted">${AP.fmtDate(b.booking_date)} ${b.start_time ? b.start_time.substring(0,5) : ''}</td>
+      <td>${AP.fmtCurrency(b.price)}</td>
+      <td>${AP.statusBadge(b.status)}</td>
+      <td>${b.status !== 'CANCELLED' && b.status !== 'COMPLETED'
+        ? `<button class="ap-btn ap-btn--danger ap-btn--sm" onclick="openCancel(${b.id})">Cancel</button>`
+        : `<span style="color:var(--admin-text-muted);font-size:12px">${b.cancellation_reason ? 'Cancelled' : b.status}</span>`}</td>
+    </tr>
+  `).join('');
+
+  document.getElementById('bk-table-wrap').style.display = 'block';
+  document.getElementById('bk-pagination').style.display = 'flex';
+  document.getElementById('bk-page-info').textContent = `${data.count} total bookings`;
+  document.getElementById('bk-page-cur').textContent  = `Page ${state.page} of ${state.totalPages}`;
+  document.getElementById('bk-prev').disabled = state.page <= 1;
+  document.getElementById('bk-next').disabled = state.page >= state.totalPages;
+}
+
+function openCancel(bid) {
+  document.getElementById('cancel-bid').value = bid;
+  document.getElementById('cancel-reason').value = '';
+  document.getElementById('cancel-modal').classList.add('open');
+}
+
+document.getElementById('cancel-confirm-btn').addEventListener('click', async () => {
+  const bid    = document.getElementById('cancel-bid').value;
+  const reason = document.getElementById('cancel-reason').value.trim();
+  if (!reason) { AP.toast('Cancellation reason required.', 'warning'); return; }
+  const res = await AP.apiFetch(`/api/v1/admin/bookings/${bid}/cancel/`, {
+    method: 'POST', body: JSON.stringify({ reason }),
+  });
+  if (res && res.ok) {
+    AP.toast('Booking cancelled. Notifications sent.', 'success');
+    closeModal('cancel-modal');
+    loadBookings();
+  } else {
+    const d = await res?.json();
+    AP.toast(d?.detail || 'Failed.', 'error');
+  }
+});
+
+document.getElementById('btn-filter').addEventListener('click', () => { state.page = 1; loadBookings(); });
+document.getElementById('filter-search').addEventListener('keydown', e => { if (e.key === 'Enter') { state.page = 1; loadBookings(); } });
+document.getElementById('bk-prev').addEventListener('click', () => { if (state.page > 1) { state.page--; loadBookings(); } });
+document.getElementById('bk-next').addEventListener('click', () => { if (state.page < state.totalPages) { state.page++; loadBookings(); } });
+document.getElementById('cancel-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal('cancel-modal'); });
+
+loadBookings();
+</script>
+{% endblock %}

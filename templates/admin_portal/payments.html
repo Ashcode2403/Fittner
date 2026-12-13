@@ -1,0 +1,126 @@
+{% extends "admin_base.html" %}
+{% load static %}
+{% block title %}Payments & Finance | Fittner Admin{% endblock %}
+{% block page_heading %}Payments & Finance{% endblock %}
+
+{% block content %}
+
+<!-- Finance Summary Cards -->
+<div class="ap-stats-grid" style="margin-bottom:24px" id="finance-stats">
+  <div class="ap-stat-card">
+    <div class="ap-stat-header"><span class="ap-stat-label">Total Confirmed Revenue</span>
+      <div class="ap-stat-icon ap-stat-icon--green"><svg viewBox="0 0 24 24"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></div></div>
+    <div class="ap-stat-value" id="fin-total">—</div>
+    <div class="ap-stat-footer">All time successful payments</div>
+  </div>
+  <div class="ap-stat-card">
+    <div class="ap-stat-header"><span class="ap-stat-label">Pending Payments</span>
+      <div class="ap-stat-icon ap-stat-icon--yellow"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></div></div>
+    <div class="ap-stat-value" id="fin-pending">—</div>
+    <div class="ap-stat-footer">Awaiting confirmation</div>
+  </div>
+</div>
+
+<div class="ap-section-header">
+  <div><div class="ap-section-title">Payment Records</div><div class="ap-section-sub">Full transaction history across bookings, memberships, and verification fees.</div></div>
+</div>
+
+<div class="ap-filters">
+  <input type="text" id="filter-search" class="ap-filter-input" placeholder="Search by email or transaction ID…">
+  <select id="filter-status" class="ap-filter-select">
+    <option value="">All Statuses</option>
+    <option value="SUCCESS">Success</option>
+    <option value="PENDING">Pending</option>
+    <option value="FAILED">Failed</option>
+    <option value="REFUNDED">Refunded</option>
+    <option value="CANCELLED">Cancelled</option>
+  </select>
+  <button class="ap-btn ap-btn--ghost" id="btn-filter">Filter</button>
+</div>
+
+<div class="ap-card ap-card--no-pad">
+  <div id="pay-loading" class="ap-state"><div class="ap-spinner"></div>Loading payments…</div>
+  <div id="pay-empty"   class="ap-state" style="display:none">No payment records found.</div>
+  <div class="ap-table-wrap" id="pay-table-wrap" style="display:none">
+    <table class="ap-table">
+      <thead><tr><th>ID</th><th>Client</th><th>Amount</th><th>Method</th><th>Type</th><th>Status</th><th>Paid At</th><th>TX ID</th></tr></thead>
+      <tbody id="pay-tbody"></tbody>
+    </table>
+  </div>
+  <div class="ap-pagination" id="pay-pagination" style="padding:16px 20px;display:none">
+    <span class="ap-pagination-info" id="pay-page-info"></span>
+    <button class="ap-page-btn" id="pay-prev">‹ Prev</button>
+    <span id="pay-page-cur" style="font-size:13px;color:var(--admin-text-muted)"></span>
+    <button class="ap-page-btn" id="pay-next">Next ›</button>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const state = { page: 1, pageSize: 20, total: 0, totalPages: 1 };
+
+async function loadPayments() {
+  const search  = document.getElementById('filter-search').value.trim();
+  const pstatus = document.getElementById('filter-status').value;
+
+  let url = `/api/v1/admin/payments/?page=${state.page}&page_size=${state.pageSize}`;
+  if (search)  url += '&search=' + encodeURIComponent(search);
+  if (pstatus) url += '&status=' + pstatus;
+
+  document.getElementById('pay-loading').style.display = 'flex';
+  document.getElementById('pay-table-wrap').style.display = 'none';
+  document.getElementById('pay-empty').style.display = 'none';
+  document.getElementById('pay-pagination').style.display = 'none';
+
+  const res = await AP.apiFetch(url);
+  if (!res) return;
+  const data = await res.json();
+  document.getElementById('pay-loading').style.display = 'none';
+
+  // Update summary cards on first load
+  if (data.totals) {
+    document.getElementById('fin-total').textContent   = AP.fmtCurrency(data.totals.confirmed_revenue);
+    document.getElementById('fin-pending').textContent = data.totals.pending_count.toLocaleString();
+  }
+
+  if (!data.results || data.results.length === 0) {
+    document.getElementById('pay-empty').style.display = 'flex';
+    return;
+  }
+
+  state.total = data.count; state.totalPages = data.total_pages;
+
+  document.getElementById('pay-tbody').innerHTML = data.results.map(p => {
+    const type = p.booking_id ? 'Booking'
+      : p.membership_plan_id ? 'Membership'
+      : p.verification_request_id ? 'Verif. Fee'
+      : 'Other';
+    return `<tr>
+      <td class="muted">#${p.id}</td>
+      <td>${p.client_email}</td>
+      <td style="font-weight:600">${AP.fmtCurrency(p.amount)}</td>
+      <td class="muted">${p.method}</td>
+      <td>${type}</td>
+      <td>${AP.statusBadge(p.status)}</td>
+      <td class="muted">${p.paid_at ? AP.fmtDate(p.paid_at) : '—'}</td>
+      <td class="muted" style="font-size:11px;max-width:120px;overflow:hidden;text-overflow:ellipsis">${p.transaction_id || '—'}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('pay-table-wrap').style.display = 'block';
+  document.getElementById('pay-pagination').style.display = 'flex';
+  document.getElementById('pay-page-info').textContent = `${data.count} records`;
+  document.getElementById('pay-page-cur').textContent  = `Page ${state.page} of ${state.totalPages}`;
+  document.getElementById('pay-prev').disabled = state.page <= 1;
+  document.getElementById('pay-next').disabled = state.page >= state.totalPages;
+}
+
+document.getElementById('btn-filter').addEventListener('click', () => { state.page = 1; loadPayments(); });
+document.getElementById('filter-search').addEventListener('keydown', e => { if (e.key === 'Enter') { state.page = 1; loadPayments(); } });
+document.getElementById('pay-prev').addEventListener('click', () => { if (state.page > 1) { state.page--; loadPayments(); } });
+document.getElementById('pay-next').addEventListener('click', () => { if (state.page < state.totalPages) { state.page++; loadPayments(); } });
+
+loadPayments();
+</script>
+{% endblock %}

@@ -1,0 +1,35 @@
+﻿{% extends "base.html" %}
+{% load static %}
+{% block title %}Booking Detail | Fittner{% endblock %}
+{% block page_heading %}Booking Detail{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/client_booking_detail.css' %}">
+{% endblock %}
+
+{% block content %}
+<script>const BOOKING_ID = window.location.pathname.split('/').filter(Boolean).at(-1);</script>
+
+<div class="fc-page">
+  <div id="loading-state" class="fc-state fc-state--loading" role="status" aria-live="polite">Loading...</div>
+  <div id="error-state" class="fc-state fc-state--error" role="alert" hidden></div>
+
+  <div id="booking-content" hidden>
+    <div class="fc-card">
+      <h2 id="booking-title" class="fc-card__title"></h2>
+      <div id="booking-info" class="fc-info"></div>
+      <div id="cancel-section" class="fc-cancel" hidden>
+        <h3>Cancel Booking</h3>
+        <label class="fc-sr-only" for="cancel-reason">Reason for cancellation</label>
+        <textarea id="cancel-reason" rows="3" placeholder="Reason for cancellation (optional)" class="fc-input"></textarea>
+        <button id="cancel-btn" class="fc-btn fc-btn--danger">Cancel Booking</button>
+      </div>
+    </div>
+    <div class="fc-back"><a href="/clients/bookings/">&larr; Back to Bookings</a></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/client/booking_detail.js' %}"></script>
+{% endblock %}

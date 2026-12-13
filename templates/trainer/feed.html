@@ -1,0 +1,35 @@
+{% extends "trainer_base.html" %}
+{% load static %}
+
+{% block title %}Community Feed | Fittner Trainer{% endblock %}
+{% block page_heading %}Fitness Community Feed{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/trainer/trainer_feed.css' %}">
+
+<div class="ft-page">
+    <!-- Create Post Box -->
+    <section class="ft-card ft-card--accent" aria-labelledby="ft-post-title">
+        <h3 id="ft-post-title" class="ft-card__title">Share Knowledge or Updates</h3>
+        <form id="createPostForm">
+            <label class="ft-sr-only" for="post-content-input">Post content</label>
+            <textarea id="post-content-input" class="ft-input ft-field--mb" rows="3" placeholder="Share fitness tips, client wins, or workout routines..." required></textarea>
+            <div class="ft-form-foot">
+                <label class="ft-file-label">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                    Add Photo: <input type="file" id="post-image-input" accept="image/*">
+                </label>
+                <button type="submit" id="btn-submit-post" class="ft-btn ft-btn--dark">Post</button>
+            </div>
+        </form>
+    </section>
+
+    <div id="loading-state" class="ft-state ft-state--loading" role="status" aria-live="polite">Loading feed...</div>
+    <div id="error-state" class="ft-state ft-state--error" role="alert" hidden></div>
+    <div id="feed-posts-list"></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/trainer/feed.js' %}?v=20261013-author-names"></script>
+{% endblock %}

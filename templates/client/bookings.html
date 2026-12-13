@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}My Bookings | Fittner{% endblock %}
+{% block page_heading %}My Bookings{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/client_bookings.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="fc-page">
+    <div id="loading-state" class="fc-state fc-state--loading" role="status" aria-live="polite">Loading bookings...</div>
+    <div id="error-state" class="fc-state fc-state--error" role="alert" hidden></div>
+    <div id="bookings-content" hidden>
+        <div class="tab-row" role="tablist">
+            <button class="tab-btn active" data-status="ALL" role="tab">All</button>
+            <button class="tab-btn" data-status="PENDING" role="tab">Pending</button>
+            <button class="tab-btn" data-status="CONFIRMED" role="tab">Confirmed</button>
+            <button class="tab-btn" data-status="COMPLETED" role="tab">Completed</button>
+            <button class="tab-btn" data-status="CANCELLED" role="tab">Cancelled</button>
+        </div>
+        <div id="bookings-list" class="fc-list"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/client/bookings.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends "trainer_base.html" %}
+{% load static %}
+
+{% block title %}Public Profile Preview | Fittner Trainer{% endblock %}
+{% block page_heading %}Public Profile Preview{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/trainer/trainer_public_profile.css' %}">
+
+<div class="ft-page">
+    <div id="loading-state" class="ft-state ft-state--loading" role="status" aria-live="polite">Loading profile preview...</div>
+    <div id="error-state" class="ft-state ft-state--error" role="alert" hidden></div>
+
+    <div id="public-profile-content" hidden>
+        <div class="ft-toolbar">
+            <a href="/trainer/profile/" class="ft-btn ft-btn--dark ft-btn--sm">Edit Profile</a>
+        </div>
+
+        <!-- Header card -->
+        <section class="ft-card ft-card--accent">
+            <div class="ft-profile-head">
+                <img id="trainer-photo" src="" alt="Coach photo">
+                <div class="ft-profile-head__body">
+                    <div class="ft-name-row">
+                        <h2 id="trainer-name">Trainer</h2>
+                        <span id="verified-badge" class="ft-badge" hidden>✔ Verified</span>
+                    </div>
+                    <p id="trainer-location">📍 Location</p>
+                    <div class="ft-meta">
+                        <span>
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+                            <span><strong id="trainer-exp">0</strong> yrs experience</span>
+                        </span>
+                        <span>
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M14.5 9.5a2.5 2.5 0 0 0-2.5-1.5c-1.4 0-2.5.8-2.5 2s1.1 1.7 2.5 2 2.5.8 2.5 2-1.1 2-2.5 2a2.5 2.5 0 0 1-2.5-1.5M12 6v2m0 8v2"/></svg>
+                            <span><strong id="trainer-fee">$0.00</strong> consultation fee</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Bio & Details -->
+        <section class="ft-card">
+            <h3 class="ft-card__title">About Me</h3>
+            <p id="trainer-bio">No bio provided yet.</p>
+        </section>
+
+        <div class="ft-two">
+            <section class="ft-card">
+                <h3 class="ft-card__title">Specializations</h3>
+                <ul id="spec-list">
+                    <li>None listed yet</li>
+                </ul>
+            </section>
+            <section class="ft-card">
+                <h3 class="ft-card__title">Credentials &amp; Education</h3>
+                <div id="edu-list">No education listed yet.</div>
+            </section>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/trainer/public_profile.js' %}"></script>
+{% endblock %}

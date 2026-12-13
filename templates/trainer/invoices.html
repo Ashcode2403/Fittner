@@ -1,0 +1,25 @@
+{% extends "trainer_base.html" %}
+{% load static %}
+
+{% block title %}Invoices | Fittner Trainer{% endblock %}
+{% block page_heading %}Invoices{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/trainer/trainer_invoices.css' %}">
+
+<div class="ft-page">
+    <div id="loading-state" class="ft-state ft-state--loading" role="status" aria-live="polite">Loading invoices...</div>
+    <div id="error-state" class="ft-state ft-state--error" role="alert" hidden></div>
+
+    <div id="invoices-content" hidden>
+        <div id="invoices-list" class="ft-list"></div>
+        <div id="empty-msg" class="ft-empty" hidden>
+            No invoices generated yet.
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/trainer/invoices.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "trainer_base.html" %}
+{% load static %}
+
+{% block title %}Notifications | Fittner Trainer{% endblock %}
+{% block page_heading %}Notifications{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/trainer/trainer_notifications.css' %}">
+
+<div class="ft-page">
+    <div id="loading-state" class="ft-state ft-state--loading" role="status" aria-live="polite">Loading notifications...</div>
+    <div id="error-state" class="ft-state ft-state--error" role="alert" hidden></div>
+
+    <div id="notif-content" hidden>
+        <div class="ft-toolbar">
+            <button id="mark-all-btn" type="button" class="ft-btn ft-btn--outline ft-btn--sm">Mark all as read</button>
+        </div>
+        <div id="notif-list" class="ft-list"></div>
+        <div id="empty-msg" class="ft-empty" hidden>No notifications.</div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/trainer/notifications.js' %}"></script>
+{% endblock %}

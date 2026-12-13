@@ -1,0 +1,23 @@
+﻿{% extends "base.html" %}
+{% load static %}
+{% block title %}Invoices | Fittner{% endblock %}
+{% block page_heading %}Invoices{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/client_invoices.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="fc-page">
+<div id="loading-state" class="fc-state fc-state--loading" role="status" aria-live="polite">Loading invoices...</div>
+<div id="error-state" class="fc-state fc-state--error" role="alert" hidden></div>
+<div id="invoices-content" hidden>
+  <div id="invoices-list" class="fc-list"></div>
+  <div id="empty-msg" class="fc-empty" hidden>No invoices found.</div>
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/client/invoices.js' %}"></script>
+{% endblock %}

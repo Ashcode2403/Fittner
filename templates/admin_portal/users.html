@@ -1,0 +1,325 @@
+{% extends "admin_base.html" %}
+{% load static %}
+
+{% block title %}User Management | Fittner Admin{% endblock %}
+{% block page_heading %}User Management{% endblock %}
+
+{% block content %}
+
+<div class="ap-section-header">
+  <div>
+    <div class="ap-section-title">All Platform Users</div>
+    <div class="ap-section-sub">View, filter, suspend, and manage user accounts.</div>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="ap-filters">
+  <input type="text" id="filter-search" class="ap-filter-input" placeholder="Search by email or name…">
+  <select id="filter-role" class="ap-filter-select">
+    <option value="">All Roles</option>
+    <option value="CLIENT">Client</option>
+    <option value="TRAINER">Trainer</option>
+    <option value="GYM">Gym</option>
+    <option value="ADMIN">Admin</option>
+  </select>
+  <select id="filter-suspended" class="ap-filter-select">
+    <option value="">Any Status</option>
+    <option value="false">Active</option>
+    <option value="true">Suspended</option>
+  </select>
+  <select id="filter-active" class="ap-filter-select">
+    <option value="">Any Activation</option>
+    <option value="true">Activated</option>
+    <option value="false">Deactivated</option>
+  </select>
+  <button class="ap-btn ap-btn--ghost" id="btn-filter">
+    <svg viewBox="0 0 24 24"><path d="M3 6h18M6 12h12M9 18h6"/></svg>
+    Filter
+  </button>
+</div>
+
+<!-- Table -->
+<div class="ap-card ap-card--no-pad">
+  <div id="users-loading" class="ap-state"><div class="ap-spinner"></div>Loading users…</div>
+  <div id="users-empty"   class="ap-state" style="display:none">No users match your filters.</div>
+  <div class="ap-table-wrap" id="users-table-wrap" style="display:none">
+    <table class="ap-table">
+      <thead>
+        <tr>
+          <th>ID</th><th>Email</th><th>Name</th><th>Role</th><th>Email Verified</th>
+          <th>Account</th><th>Joined</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="users-tbody"></tbody>
+    </table>
+  </div>
+  <div class="ap-pagination" id="users-pagination" style="padding:16px 20px;display:none">
+    <span class="ap-pagination-info" id="users-page-info"></span>
+    <button class="ap-page-btn" id="users-prev">‹ Prev</button>
+    <span id="users-page-cur" style="font-size:13px;color:var(--admin-text-muted)"></span>
+    <button class="ap-page-btn" id="users-next">Next ›</button>
+  </div>
+</div>
+
+<!-- User Detail Modal -->
+<div class="ap-modal-backdrop" id="user-modal" role="dialog" aria-modal="true">
+  <div class="ap-modal" style="max-width:640px">
+    <div class="ap-modal-title">
+      User Details
+      <button class="ap-modal-close" id="user-modal-close">✕</button>
+    </div>
+    <div class="ap-modal-body" id="user-modal-body"></div>
+    <div class="ap-modal-actions" id="user-modal-actions"></div>
+  </div>
+</div>
+
+<!-- Suspend Modal -->
+<div class="ap-modal-backdrop" id="suspend-modal" role="dialog" aria-modal="true">
+  <div class="ap-modal" style="max-width:440px">
+    <div class="ap-modal-title">
+      Suspend User
+      <button class="ap-modal-close" onclick="closeModal('suspend-modal')">✕</button>
+    </div>
+    <div class="ap-modal-body">
+      <p style="color:var(--admin-text-muted);font-size:13.5px;margin-bottom:16px">
+        The user will be notified by email. Provide a clear reason.
+      </p>
+      <input type="hidden" id="suspend-uid">
+      <div class="ap-form-group">
+        <label class="ap-form-label">Suspension Reason *</label>
+        <textarea id="suspend-reason" class="ap-form-textarea" rows="3" placeholder="Describe why this account is being suspended…"></textarea>
+      </div>
+    </div>
+    <div class="ap-modal-actions">
+      <button class="ap-btn ap-btn--ghost" onclick="closeModal('suspend-modal')">Cancel</button>
+      <button class="ap-btn ap-btn--danger" id="suspend-confirm-btn">Suspend Account</button>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const state = { page: 1, pageSize: 25, total: 0, totalPages: 1 };
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+async function loadUsers() {
+  const search    = document.getElementById('filter-search').value.trim();
+  const role      = document.getElementById('filter-role').value;
+  const suspended = document.getElementById('filter-suspended').value;
+  const active    = document.getElementById('filter-active').value;
+
+  let url = `/api/v1/admin/users/?page=${state.page}&page_size=${state.pageSize}`;
+  if (search)    url += '&search='        + encodeURIComponent(search);
+  if (role)      url += '&role='          + role;
+  if (suspended) url += '&is_suspended='  + suspended;
+  if (active)    url += '&is_active='     + active;
+
+  document.getElementById('users-loading').style.display = 'flex';
+  document.getElementById('users-table-wrap').style.display = 'none';
+  document.getElementById('users-empty').style.display = 'none';
+  document.getElementById('users-pagination').style.display = 'none';
+
+  const res = await AP.apiFetch(url);
+  if (!res) return;
+  const data = await res.json();
+
+  document.getElementById('users-loading').style.display = 'none';
+
+  if (!data.results || data.results.length === 0) {
+    document.getElementById('users-empty').style.display = 'flex';
+    return;
+  }
+
+  state.total      = data.count;
+  state.totalPages = data.total_pages;
+
+  const tbody = document.getElementById('users-tbody');
+  tbody.innerHTML = data.results.map(u => {
+    const accountBadge = u.is_suspended
+      ? '<span class="ap-badge ap-badge--red">Suspended</span>'
+      : (u.is_active ? '<span class="ap-badge ap-badge--green">Active</span>' : '<span class="ap-badge ap-badge--gray">Deactivated</span>');
+
+    return `<tr>
+      <td class="muted">#${u.id}</td>
+      <td>${u.email}</td>
+      <td>${(u.first_name + ' ' + u.last_name).trim() || '—'}</td>
+      <td>${AP.roleBadge(u.role)}</td>
+      <td>${u.is_email_verified ? '<span class="ap-badge ap-badge--green">Yes</span>' : '<span class="ap-badge ap-badge--gray">No</span>'}</td>
+      <td>${accountBadge}</td>
+      <td class="muted">${AP.fmtDate(u.date_joined)}</td>
+      <td>
+        <button class="ap-btn ap-btn--ghost ap-btn--sm" onclick="viewUser(${u.id})">View</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('users-table-wrap').style.display = 'block';
+  document.getElementById('users-pagination').style.display = 'flex';
+  document.getElementById('users-page-info').textContent = `${data.count} total users`;
+  document.getElementById('users-page-cur').textContent  = `Page ${state.page} of ${state.totalPages}`;
+  document.getElementById('users-prev').disabled = state.page <= 1;
+  document.getElementById('users-next').disabled = state.page >= state.totalPages;
+}
+
+async function viewUser(uid) {
+  const modal = document.getElementById('user-modal');
+  const body  = document.getElementById('user-modal-body');
+  const acts  = document.getElementById('user-modal-actions');
+  body.innerHTML = '<div class="ap-state"><div class="ap-spinner"></div></div>';
+  acts.innerHTML = '';
+  modal.classList.add('open');
+
+  const res = await AP.apiFetch(`/api/v1/admin/users/${uid}/`);
+  if (!res) return;
+  const u = await res.json();
+
+  const suspendedHtml = u.is_suspended
+    ? `<div style="background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.25);border-radius:8px;padding:12px 14px;margin-bottom:16px;font-size:13px;color:#f87171;">
+        <strong>⚠ Account suspended</strong> — ${AP.fmtDateTime(u.suspended_at)}<br>
+        Reason: ${u.suspension_reason || '—'}
+       </div>`
+    : '';
+
+  body.innerHTML = `
+    ${suspendedHtml}
+    <div class="ap-user-detail-grid" style="margin-bottom:18px">
+      <div class="ap-detail-row"><span class="ap-detail-key">Email</span><span class="ap-detail-val">${u.email}</span></div>
+      <div class="ap-detail-row"><span class="ap-detail-key">Name</span><span class="ap-detail-val">${(u.first_name + ' ' + u.last_name).trim() || '—'}</span></div>
+      <div class="ap-detail-row"><span class="ap-detail-key">Role</span><span class="ap-detail-val">${AP.roleBadge(u.role)}</span></div>
+      <div class="ap-detail-row"><span class="ap-detail-key">Phone</span><span class="ap-detail-val">${u.phone || '—'}</span></div>
+      <div class="ap-detail-row"><span class="ap-detail-key">Email Verified</span><span class="ap-detail-val">${u.is_email_verified ? '✓ Yes' : '✗ No'}</span></div>
+      <div class="ap-detail-row"><span class="ap-detail-key">Is Superuser</span><span class="ap-detail-val">${u.is_superuser ? 'Yes' : 'No'}</span></div>
+      <div class="ap-detail-row"><span class="ap-detail-key">Joined</span><span class="ap-detail-val">${AP.fmtDateTime(u.date_joined)}</span></div>
+      <div class="ap-detail-row"><span class="ap-detail-key">ID</span><span class="ap-detail-val muted">#${u.id}</span></div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:18px">
+      <div style="text-align:center;background:var(--admin-surface-2);border:1px solid var(--admin-border);border-radius:8px;padding:12px">
+        <div style="font-size:20px;font-weight:700;color:var(--admin-text)">${u.stats.booking_count}</div>
+        <div style="font-size:11px;color:var(--admin-text-muted)">Bookings</div>
+      </div>
+      <div style="text-align:center;background:var(--admin-surface-2);border:1px solid var(--admin-border);border-radius:8px;padding:12px">
+        <div style="font-size:20px;font-weight:700;color:var(--admin-text)">${u.stats.membership_count}</div>
+        <div style="font-size:11px;color:var(--admin-text-muted)">Memberships</div>
+      </div>
+      <div style="text-align:center;background:var(--admin-surface-2);border:1px solid var(--admin-border);border-radius:8px;padding:12px">
+        <div style="font-size:20px;font-weight:700;color:var(--admin-text)">${AP.fmtCurrency(u.stats.total_paid)}</div>
+        <div style="font-size:11px;color:var(--admin-text-muted)">Total Paid</div>
+      </div>
+      <div style="text-align:center;background:var(--admin-surface-2);border:1px solid var(--admin-border);border-radius:8px;padding:12px">
+        <div style="font-size:20px;font-weight:700;color:var(--admin-text)">${u.stats.ticket_count}</div>
+        <div style="font-size:11px;color:var(--admin-text-muted)">Tickets</div>
+      </div>
+    </div>
+    ${u.verifications.length ? `
+      <div style="font-size:12px;font-weight:600;color:var(--admin-text-muted);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px">Verification Requests</div>
+      ${u.verifications.map(v => `
+        <div style="display:flex;gap:10px;align-items:center;padding:8px 12px;background:var(--admin-surface-2);border-radius:6px;margin-bottom:6px;font-size:13px">
+          <span>${v.verification_type}</span>
+          ${AP.statusBadge(v.status)}
+          <span style="color:var(--admin-text-muted);margin-left:auto">${AP.fmtDate(v.created_at)}</span>
+        </div>
+      `).join('')}` : ''}
+  `;
+
+  // Action buttons
+  const isProtected = u.is_superuser || u.role === 'ADMIN';
+  let actionHtml = `<button class="ap-btn ap-btn--ghost" onclick="closeModal('user-modal')">Close</button>`;
+  if (!isProtected) {
+    if (u.is_suspended) {
+      actionHtml += `<button class="ap-btn ap-btn--success" onclick="unsuspendUser(${u.id})">↑ Unsuspend</button>`;
+    } else {
+      actionHtml += `<button class="ap-btn ap-btn--warning" onclick="openSuspendModal(${u.id})">⊘ Suspend</button>`;
+    }
+    if (u.is_active) {
+      actionHtml += `<button class="ap-btn ap-btn--danger" onclick="deactivateUser(${u.id})">Deactivate</button>`;
+    } else {
+      actionHtml += `<button class="ap-btn ap-btn--success" onclick="activateUser(${u.id})">Activate</button>`;
+    }
+  }
+  acts.innerHTML = actionHtml;
+}
+
+function openSuspendModal(uid) {
+  document.getElementById('suspend-uid').value = uid;
+  document.getElementById('suspend-reason').value = '';
+  closeModal('user-modal');
+  document.getElementById('suspend-modal').classList.add('open');
+}
+
+async function suspendUser() {
+  const uid    = document.getElementById('suspend-uid').value;
+  const reason = document.getElementById('suspend-reason').value.trim();
+  if (!reason) { AP.toast('Please provide a suspension reason.', 'warning'); return; }
+
+  const res = await AP.apiFetch(`/api/v1/admin/users/${uid}/suspend/`, {
+    method: 'POST', body: JSON.stringify({ reason }),
+  });
+  if (!res) return;
+  if (res.ok) {
+    AP.toast('User suspended and notified by email.', 'success');
+    closeModal('suspend-modal');
+    loadUsers();
+  } else {
+    const d = await res.json();
+    AP.toast(d.detail || 'Failed to suspend.', 'error');
+  }
+}
+
+async function unsuspendUser(uid) {
+  AP.confirm('Lift the suspension for this user?', async () => {
+    const res = await AP.apiFetch(`/api/v1/admin/users/${uid}/unsuspend/`, { method: 'POST' });
+    if (res && res.ok) {
+      AP.toast('User unsuspended.', 'success');
+      closeModal('user-modal');
+      loadUsers();
+    } else {
+      AP.toast('Failed to unsuspend.', 'error');
+    }
+  }, false);
+}
+
+async function deactivateUser(uid) {
+  AP.confirm('Deactivate this account? The user will not be able to log in.', async () => {
+    const res = await AP.apiFetch(`/api/v1/admin/users/${uid}/deactivate/`, { method: 'POST' });
+    if (res && res.ok) {
+      AP.toast('Account deactivated.', 'success');
+      closeModal('user-modal');
+      loadUsers();
+    } else {
+      AP.toast('Failed to deactivate.', 'error');
+    }
+  });
+}
+
+async function activateUser(uid) {
+  AP.confirm('Activate this account?', async () => {
+    const res = await AP.apiFetch(`/api/v1/admin/users/${uid}/activate/`, { method: 'POST' });
+    if (res && res.ok) {
+      AP.toast('Account activated.', 'success');
+      closeModal('user-modal');
+      loadUsers();
+    } else {
+      AP.toast('Failed to activate.', 'error');
+    }
+  }, false);
+}
+
+// Event wiring
+document.getElementById('btn-filter').addEventListener('click', () => { state.page = 1; loadUsers(); });
+document.getElementById('filter-search').addEventListener('keydown', e => { if (e.key === 'Enter') { state.page = 1; loadUsers(); } });
+document.getElementById('users-prev').addEventListener('click', () => { if (state.page > 1) { state.page--; loadUsers(); } });
+document.getElementById('users-next').addEventListener('click', () => { if (state.page < state.totalPages) { state.page++; loadUsers(); } });
+document.getElementById('user-modal-close').addEventListener('click', () => closeModal('user-modal'));
+document.getElementById('suspend-confirm-btn').addEventListener('click', suspendUser);
+document.getElementById('user-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal('user-modal'); });
+document.getElementById('suspend-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal('suspend-modal'); });
+
+loadUsers();
+</script>
+{% endblock %}

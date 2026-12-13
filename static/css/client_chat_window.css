@@ -1,0 +1,39 @@
+/* Fittner client — Chat window (isolated page stylesheet; scoped under .fc-page) */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap");
+
+.fc-page{
+  --fc-yellow:#f9b51b;--fc-yellow-deep:#de9700;--fc-yellow-pale:#fff1ce;
+  --fc-ink:#15140f;--fc-ink-soft:#4a4638;--fc-muted:#7a7566;
+  --fc-white:#fff;--fc-off:#faf8f3;--fc-border:#ece7dc;
+  --fc-success:#1e8951;--fc-error:#c83f40;--fc-radius:14px;--fc-radius-sm:8px;
+  --fc-display:"Space Grotesk","Inter",system-ui,sans-serif;
+  --fc-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --gray-50:#faf8f3;--gray-100:#f4f0e6;--gray-200:#ece7dc;--gray-300:#ddd5c3;--gray-400:#a39d8c;
+  --gray-500:#7a7566;--gray-600:#4a4638;--gray-700:#3a3729;--gray-800:#25231a;--gray-900:#15140f;
+  font-family:var(--fc-body);font-size:.9375rem;line-height:1.55;color:var(--fc-ink);-webkit-font-smoothing:antialiased;
+}
+.fc-page *,.fc-page *::before,.fc-page *::after{box-sizing:border-box}
+.fc-page [hidden]{display:none}
+.fc-sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@keyframes fc-spin{to{transform:rotate(360deg)}}
+
+.fc-state{display:flex;align-items:center;justify-content:center;gap:.75rem;min-height:200px;padding:3rem 1.5rem;text-align:center;background:var(--fc-white);border:1px solid var(--fc-border);border-radius:var(--fc-radius);color:var(--fc-ink-soft);font-weight:500}
+.fc-state--loading::before{content:"";flex:none;width:18px;height:18px;border:2px solid var(--fc-yellow-pale);border-top-color:var(--fc-yellow-deep);border-radius:50%;animation:fc-spin .8s linear infinite}
+
+/* Chat shell. display:flex comes from the inline style kept in the template. */
+.fc-chat{flex-direction:column;max-width:720px;height:calc(100vh - 10rem);height:calc(100dvh - 10rem);min-height:360px}
+.fc-messages{flex:1;display:flex;flex-direction:column;gap:.75rem;padding:1.25rem;overflow-y:auto;overflow-wrap:anywhere;background:var(--fc-off);border:1px solid var(--fc-border);border-radius:var(--fc-radius) var(--fc-radius) 0 0}
+.fc-composer{display:flex;gap:.75rem;padding:.75rem;background:var(--fc-white);border:1px solid var(--fc-border);border-top:0;border-radius:0 0 var(--fc-radius) var(--fc-radius)}
+.fc-composer__input{flex:1;min-width:0;min-height:46px;padding:.65rem .95rem;font:400 .9375rem var(--fc-body);color:var(--fc-ink);background:var(--fc-off);border:1px solid var(--fc-border);border-radius:var(--fc-radius-sm);transition:border-color .18s,box-shadow .18s,background-color .18s}
+.fc-composer__input::placeholder{color:var(--fc-muted)}
+.fc-composer__input:focus{outline:none;background:var(--fc-white);border-color:var(--fc-yellow-deep);box-shadow:0 0 0 3px var(--fc-yellow-pale)}
+
+.fc-btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:.6rem 1.4rem;border:1px solid transparent;border-radius:var(--fc-radius-sm);font:600 .9rem/1.2 var(--fc-body);cursor:pointer;transition:background-color .18s,border-color .18s,transform .18s}
+.fc-btn:hover{transform:translateY(-1px)}
+.fc-btn:focus-visible{outline:3px solid var(--fc-yellow);outline-offset:2px}
+.fc-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+.fc-btn--dark{background:var(--fc-ink);border-color:var(--fc-ink);color:#fff}
+.fc-btn--dark:hover{background:var(--fc-yellow);border-color:var(--fc-yellow);color:var(--fc-ink)}
+
+@media (max-width:480px){.fc-composer{gap:.5rem;padding:.6rem}.fc-btn{padding:.6rem 1rem}}
+@media (prefers-reduced-motion:reduce){.fc-page *,.fc-page *::before,.fc-page *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

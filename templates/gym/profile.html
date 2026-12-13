@@ -1,0 +1,105 @@
+{% extends "gym_base.html" %}
+{% load static %}
+
+{% block title %}Facility Profile | Fittner Gym{% endblock %}
+{% block page_heading %}Gym Profile &amp; Location{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/gym/gym_profile.css' %}">
+
+<div class="fg-page">
+    <div id="loading-state" class="fg-state fg-state--loading" role="status" aria-live="polite">Loading facility profile...</div>
+    <div id="error-state" class="fg-state fg-state--error" role="alert" hidden></div>
+
+    <div id="gym-profile-content" hidden>
+        <div class="fg-card fg-card--accent">
+            <form id="gymProfileForm">
+                <input type="hidden" id="gym-id" value="">
+
+                <!-- Profile Photo -->
+                <div class="fg-avatar-row">
+                    <img id="gym-image-preview" src="https://images.unsplash.com/photo-1540497077202-7c8a3999166f?w=160&h=160&fit=crop" alt="Gym image preview">
+                    <div class="fg-field">
+                        <label class="fg-label" for="gym-photo-input">Gym Showcase Photo</label>
+                        <input type="file" id="gym-photo-input" class="fg-input" accept="image/*">
+                    </div>
+                </div>
+
+                <!-- Basic Details -->
+                <div class="fg-grid fg-grid--2 fg-grid--type">
+                    <div class="fg-field">
+                        <label class="fg-label" for="gym-name">Facility Name</label>
+                        <input type="text" id="gym-name" class="fg-input" placeholder="e.g. Iron Fitness Center" required>
+                    </div>
+                    <div class="fg-field">
+                        <label class="fg-label" for="gym-type">Club Category</label>
+                        <select id="gym-type" class="fg-input">
+                            <option value="GYM">Gym</option>
+                            <option value="FITNESS_CENTER">Fitness Center</option>
+                            <option value="CROSSFIT">CrossFit</option>
+                            <option value="WOMEN_ONLY">Women Only</option>
+                            <option value="OTHER">Other</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="fg-field fg-field--mb">
+                    <label class="fg-label" for="gym-desc">About the Facility</label>
+                    <textarea id="gym-desc" class="fg-input" rows="3" placeholder="Tell members about equipment, floor size, locker rooms, trainers..."></textarea>
+                </div>
+
+                <!-- Contact Details -->
+                <div class="fg-grid fg-grid--2">
+                    <div class="fg-field">
+                        <label class="fg-label" for="gym-phone">Business Phone</label>
+                        <input type="tel" id="gym-phone" class="fg-input" placeholder="+91 9876543210">
+                    </div>
+                    <div class="fg-field">
+                        <label class="fg-label" for="gym-email">Contact Email</label>
+                        <input type="email" id="gym-email" class="fg-input" placeholder="contact@ironfitness.com">
+                    </div>
+                </div>
+
+                <!-- Location Details -->
+                <div class="fg-field fg-field--mb">
+                    <label class="fg-label" for="gym-address">Street Address</label>
+                    <input type="text" id="gym-address" class="fg-input" placeholder="Building, Street, Landmark" required>
+                </div>
+
+                <div class="fg-grid fg-grid--3">
+                    <div class="fg-field">
+                        <label class="fg-label" for="gym-city">City</label>
+                        <input type="text" id="gym-city" class="fg-input" placeholder="e.g. Mumbai" required>
+                    </div>
+                    <div class="fg-field">
+                        <label class="fg-label" for="gym-state">State</label>
+                        <input type="text" id="gym-state" class="fg-input" placeholder="e.g. Maharashtra" required>
+                    </div>
+                    <div class="fg-field">
+                        <label class="fg-label" for="gym-postal">Postal Code</label>
+                        <input type="text" id="gym-postal" class="fg-input" placeholder="e.g. 400001">
+                    </div>
+                </div>
+
+                <!-- Facilities -->
+                <div class="fg-field fg-field--mb">
+                    <label class="fg-label" for="gym-facilities">Facilities &amp; Amenities (comma separated)</label>
+                    <input type="text" id="gym-facilities" class="fg-input" placeholder="e.g. Free Weights, Cardio Studio, Steam Room, Lockers, Parking, Wifi">
+                </div>
+
+                <div id="save-status" class="fg-form-status" role="status" hidden></div>
+
+                <div class="fg-form-foot">
+                    <button type="submit" id="btn-save-gym" class="fg-btn fg-btn--dark">
+                        Save Facility Profile
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/gym/profile.js' %}"></script>
+{% endblock %}

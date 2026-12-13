@@ -1,0 +1,21 @@
+﻿{% extends "base.html" %}
+{% load static %}
+{% block title %}Membership | Fittner{% endblock %}
+{% block page_heading %}Membership{% endblock %}
+{% block content %}
+<div id="loading-state" style="padding:3rem;text-align:center;color:var(--gray-500)">Loading...</div>
+<div id="error-state" hidden style="padding:3rem;text-align:center;color:#ef4444"></div>
+<div id="membership-content" hidden>
+  <div id="active-membership" hidden style="background:#d1fae5;border-radius:12px;padding:1.5rem;margin-bottom:2rem;max-width:560px">
+    <h3 style="margin-top:0">Current Membership</h3>
+    <div id="active-membership-info"></div>
+  </div>
+  <h3>Available Plans</h3>
+  <div id="plans-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.5rem;max-width:900px"></div>
+  <!-- PENDING BACKEND: Razorpay payment not integrated -->
+  <p style="color:var(--gray-500);font-size:.875rem;margin-top:1rem">Note: Online payment integration (Razorpay) coming soon.</p>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script type="module" src="{% static 'js/client/membership.js' %}"></script>
+{% endblock %}

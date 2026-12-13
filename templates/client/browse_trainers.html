@@ -1,0 +1,255 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Browse Trainers | Fittner{% endblock %}
+{% block page_heading %}Discover Trainers{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/client_browse_trainers.css' %}?v=20261112-redesign-v3">
+{% endblock %}
+
+{% block content %}
+<div class="fc-browse-trainers">
+
+    <!-- 1. Hero -->
+    <header class="fc-browse-header">
+        <span class="hero-glow" aria-hidden="true"></span>
+        <span class="hero-grid" aria-hidden="true"></span>
+
+        <div class="header-top-row">
+            <div class="header-titles">
+                <div class="header-badge">
+                    <svg viewBox="0 0 24 24" class="badge-sparkle" aria-hidden="true">
+                        <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z" />
+                    </svg>
+                    <span>Verified Marketplace</span>
+                </div>
+                <h2>Find your <em>perfect</em> trainer</h2>
+                <p>Experienced fitness professionals, ready to help you reach your goals. Compare, shortlist and book in
+                    a few taps.</p>
+            </div>
+
+            <div class="header-stats-pill" id="trainer-count-badge" aria-live="polite">
+                <span class="pulse-dot" aria-hidden="true"></span>
+                <span id="trainer-count-text">Loading coaches...</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- 2. Search & Filters -->
+    <section class="search-filter-section" aria-label="Trainer discovery controls">
+
+        <div class="toolbar-card">
+            <div class="search-input-group">
+                <svg viewBox="0 0 24 24" fill="none" class="search-icon" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7" />
+                    <path d="m16 16 4.5 4.5" />
+                </svg>
+                <input type="search" id="trainer-search-input" placeholder="Search by name, expertise or specialization"
+                    aria-label="Search trainers by name, expertise or specialization" autocomplete="off">
+                <button type="button" id="search-clear-btn" class="search-clear-btn" aria-label="Clear search text"
+                    hidden>
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <path d="M18 6 6 18M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+
+            <div class="toolbar-actions">
+                <button type="button" id="btn-toggle-filters" class="btn-filter-toggle" aria-expanded="false"
+                    aria-controls="filter-panel">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                        <line x1="4" y1="21" x2="4" y2="14" />
+                        <line x1="4" y1="10" x2="4" y2="3" />
+                        <line x1="12" y1="21" x2="12" y2="12" />
+                        <line x1="12" y1="8" x2="12" y2="3" />
+                        <line x1="20" y1="21" x2="20" y2="16" />
+                        <line x1="20" y1="12" x2="20" y2="3" />
+                        <line x1="1" y1="14" x2="7" y2="14" />
+                        <line x1="9" y1="8" x2="15" y2="8" />
+                        <line x1="17" y1="16" x2="23" y2="16" />
+                    </svg>
+                    <span>Filters</span>
+                    <span id="active-filter-count" class="filter-badge-count" hidden>0</span>
+                </button>
+
+                <div class="sort-select-wrapper">
+                    <label for="sort-select" class="sr-only">Sort trainers</label>
+                    <select id="sort-select" aria-label="Sort trainers">
+                        <option value="">Sort: Recommended</option>
+                        <option value="experience_desc">Experience: High to Low</option>
+                        <option value="fee_asc">Price: Low to High</option>
+                        <option value="fee_desc">Price: High to Low</option>
+                        <option value="name_asc">Name: A to Z</option>
+                        <option value="newest">Recently Joined</option>
+                    </select>
+                    <svg viewBox="0 0 24 24" fill="none" class="select-chevron" aria-hidden="true">
+                        <path d="m6 9 6 6 6-6" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick chips -->
+        <div class="quick-chips-bar" role="toolbar" aria-label="Quick specialization filters">
+            <button type="button" class="quick-chip active" data-spec="">All</button>
+            <button type="button" class="quick-chip" data-spec="Weight Loss">Weight Loss</button>
+            <button type="button" class="quick-chip" data-spec="Muscle Building">Muscle Building</button>
+            <button type="button" class="quick-chip" data-spec="Strength Training">Strength Training</button>
+            <button type="button" class="quick-chip" data-spec="Personal Training">Personal Training</button>
+            <button type="button" class="quick-chip" data-spec="Yoga">Yoga</button>
+            <button type="button" class="quick-chip" data-spec="Cardio Fitness">Cardio Fitness</button>
+        </div>
+
+        <!-- Filter drawer -->
+        <div id="filter-panel" class="filter-drawer-panel" hidden aria-hidden="true">
+            <div class="filter-panel-head">
+                <h3>Refine results</h3>
+                <p>Narrow the list by specialty, location, experience, price and availability.</p>
+            </div>
+
+            <div class="filter-grid">
+                <div class="filter-field">
+                    <label for="filter-specialization">Specialization</label>
+                    <select id="filter-specialization">
+                        <option value="">All Specializations</option>
+                        <option value="Weight Loss">Weight Loss</option>
+                        <option value="Muscle Building">Muscle Building</option>
+                        <option value="Strength Training">Strength Training</option>
+                        <option value="Personal Training">Personal Training</option>
+                        <option value="Yoga">Yoga</option>
+                        <option value="Cardio Fitness">Cardio Fitness</option>
+                        <option value="Functional Training">Functional Training</option>
+                        <option value="CrossFit">CrossFit</option>
+                        <option value="Nutrition">Nutrition Coaching</option>
+                    </select>
+                </div>
+
+                <div class="filter-field">
+                    <label for="filter-location">Location</label>
+                    <input type="text" id="filter-location" placeholder="City or area (e.g. New York, Kannur)">
+                </div>
+
+                <div class="filter-field">
+                    <label for="filter-experience">Minimum experience</label>
+                    <select id="filter-experience">
+                        <option value="">Any Experience</option>
+                        <option value="1">1+ years</option>
+                        <option value="3">3+ years</option>
+                        <option value="5">5+ years</option>
+                        <option value="7">7+ years</option>
+                        <option value="10">10+ years</option>
+                    </select>
+                </div>
+
+                <div class="filter-field" role="group" aria-labelledby="fee-filter-label">
+                    <span class="filter-label" id="fee-filter-label">Session fee ($)</span>
+                    <div class="price-range-inputs">
+                        <input type="number" id="filter-min-fee" min="0" step="5" placeholder="Min"
+                            aria-label="Minimum fee in dollars">
+                        <span class="price-separator" aria-hidden="true">to</span>
+                        <input type="number" id="filter-max-fee" min="0" step="5" placeholder="Max"
+                            aria-label="Maximum fee in dollars">
+                    </div>
+                </div>
+
+                <div class="filter-field">
+                    <label for="filter-available-day">Available on</label>
+                    <select id="filter-available-day">
+                        <option value="">Any Day</option>
+                        <option value="0">Monday</option>
+                        <option value="1">Tuesday</option>
+                        <option value="2">Wednesday</option>
+                        <option value="3">Thursday</option>
+                        <option value="4">Friday</option>
+                        <option value="5">Saturday</option>
+                        <option value="6">Sunday</option>
+                    </select>
+                </div>
+
+                <div class="filter-field toggle-filter-field">
+                    <label class="toggle-switch-label">
+                        <input type="checkbox" id="filter-verified" class="toggle-checkbox">
+                        <span>Verified trainers only</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="filter-drawer-footer">
+                <button type="button" id="btn-reset-filters" class="btn-filter-reset">Reset</button>
+                <button type="button" id="btn-apply-filters" class="btn-filter-apply">Show results</button>
+            </div>
+        </div>
+
+        <!-- Active filters -->
+        <div id="active-filters-container" class="active-filters-bar" hidden>
+            <span class="active-filters-label">Active</span>
+            <div id="active-filters-list" class="active-chips-list"></div>
+            <button type="button" id="btn-clear-all-active" class="btn-clear-all-active">Clear all</button>
+        </div>
+    </section>
+
+    <!-- 3. Listing -->
+    <div id="loading-skeletons" class="trainer-grid" aria-busy="true" aria-label="Loading trainers">
+        {% for n in "123456" %}
+        <div class="skeleton-card">
+            <div class="trainer-card-header">
+                <div class="skeleton-shimmer skeleton-avatar"></div>
+                <div class="trainer-identity skeleton-identity">
+                    <div class="skeleton-shimmer skeleton-text w-75"></div>
+                    <div class="skeleton-shimmer skeleton-text w-50"></div>
+                </div>
+            </div>
+            <div class="skeleton-shimmer skeleton-text w-100"></div>
+            <div class="skeleton-shimmer skeleton-text w-75"></div>
+            <div class="skeleton-shimmer skeleton-metrics"></div>
+            <div class="skeleton-btn-row">
+                <div class="skeleton-shimmer skeleton-btn"></div>
+                <div class="skeleton-shimmer skeleton-btn"></div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Error -->
+    <div id="error-state" class="fc-state--error" role="alert" hidden>
+        <div class="error-content">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <line x1="12" y1="8" x2="12" y2="12" />
+                <line x1="12" y1="16" x2="12.01" y2="16" />
+            </svg>
+            <span id="error-message-text">Unable to load trainers at this time.</span>
+        </div>
+        <button type="button" id="btn-retry-load" class="btn-retry">Try again</button>
+    </div>
+
+    <!-- Empty -->
+    <div id="empty-state" class="fc-empty-state" role="status" hidden>
+        <div class="empty-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m16 16 4.5 4.5" />
+                <line x1="8" y1="11" x2="14" y2="11" />
+            </svg>
+        </div>
+        <h3>No trainers match yet</h3>
+        <p>Nothing fits your current search and filters. Loosen a filter or try a different specialization.</p>
+        <button type="button" id="btn-empty-reset" class="btn-empty-reset">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                <path d="M3 3v5h5" />
+            </svg>
+            <span>Reset all filters</span>
+        </button>
+    </div>
+
+    <!-- Cards (rendered by JS) -->
+    <div id="trainer-grid" class="trainer-grid" hidden></div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/client/browse_trainers.js' %}?v=20261112-marketplace-v2"></script>
+{% endblock %}

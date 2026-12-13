@@ -1,0 +1,39 @@
+{% extends "trainer_base.html" %}
+{% load static %}
+
+{% block title %}Payments &amp; Transactions | Fittner Trainer{% endblock %}
+{% block page_heading %}Payment History{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/trainer/trainer_payments.css' %}">
+
+<div class="ft-page">
+    <div id="loading-state" class="ft-state ft-state--loading" role="status" aria-live="polite">Loading payments...</div>
+    <div id="error-state" class="ft-state ft-state--error" role="alert" hidden></div>
+
+    <div id="payments-content" hidden>
+        <div class="ft-card ft-card--flush">
+            <div class="ft-table-scroll">
+                <table class="ft-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Date</th>
+                            <th scope="col">Booking ID</th>
+                            <th scope="col">Amount</th>
+                            <th scope="col">Method</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Transaction ID</th>
+                        </tr>
+                    </thead>
+                    <tbody id="payments-body"></tbody>
+                </table>
+            </div>
+            <div id="empty-msg" class="ft-empty" hidden>No payment transactions recorded yet.</div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/trainer/payments.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,35 @@
+{% extends "gym_base.html" %}
+{% load static %}
+
+{% block title %}Gym Platform Membership | Fittner{% endblock %}
+{% block page_heading %}Platform Membership &amp; Plans{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/gym/gym_membership.css' %}">
+
+<div class="fg-page">
+    <div id="loading-state" class="fg-state fg-state--loading" role="status" aria-live="polite">Loading platform plans...</div>
+    <div id="error-state" class="fg-state fg-state--error" role="alert" hidden></div>
+
+    <div id="membership-content" hidden>
+        <!-- Active Membership Card -->
+        <div id="active-membership" class="fg-active" hidden>
+            <h3 class="fg-active__title">Active Facility Subscription</h3>
+            <div id="active-membership-info"></div>
+        </div>
+
+        <!-- Plans -->
+        <h3 class="fg-section-title">Available Club Membership Plans</h3>
+        <div id="plans-grid" class="fg-plans"></div>
+
+        <!-- PENDING BACKEND Notice -->
+        <p class="fg-note">
+            Note: Payment gateway integration (Razorpay) is currently in development. Subscribing activates the tier directly.
+        </p>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/gym/membership.js' %}"></script>
+{% endblock %}

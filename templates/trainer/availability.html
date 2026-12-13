@@ -1,0 +1,52 @@
+{% extends "trainer_base.html" %}
+{% load static %}
+
+{% block title %}Weekly Availability | Fittner Trainer{% endblock %}
+{% block page_heading %}Working Hours &amp; Availability{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/trainer/trainer_availability.css' %}">
+
+<div class="ft-page">
+    <div id="loading-state" class="ft-state ft-state--loading" role="status" aria-live="polite">Loading availability...</div>
+    <div id="error-state" class="ft-state ft-state--error" role="alert" hidden></div>
+
+    <div id="avail-content" hidden>
+        <!-- Quick Add Slot Form -->
+        <section class="ft-card ft-card--accent" aria-labelledby="ft-avail-title">
+            <h3 id="ft-avail-title" class="ft-card__title">Add Available Time Slot</h3>
+            <form id="availForm" class="ft-inline-form">
+                <div class="ft-field">
+                    <label class="ft-label" for="slot-day">Day of Week</label>
+                    <select id="slot-day" class="ft-input" required>
+                        <option value="0">Monday</option>
+                        <option value="1">Tuesday</option>
+                        <option value="2">Wednesday</option>
+                        <option value="3">Thursday</option>
+                        <option value="4">Friday</option>
+                        <option value="5">Saturday</option>
+                        <option value="6">Sunday</option>
+                    </select>
+                </div>
+                <div class="ft-field">
+                    <label class="ft-label" for="slot-start">Start Time</label>
+                    <input type="time" id="slot-start" class="ft-input" required>
+                </div>
+                <div class="ft-field">
+                    <label class="ft-label" for="slot-end">End Time</label>
+                    <input type="time" id="slot-end" class="ft-input" required>
+                </div>
+                <button type="submit" id="btn-add-slot" class="ft-btn ft-btn--dark">Add Slot</button>
+            </form>
+        </section>
+
+        <!-- Weekly schedule view -->
+        <h3 class="ft-section-title">Weekly Schedule</h3>
+        <div id="days-container" class="ft-list"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/trainer/availability.js' %}"></script>
+{% endblock %}

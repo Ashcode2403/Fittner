@@ -1,0 +1,20 @@
+﻿{% extends "base.html" %}
+{% load static %}
+{% block title %}Browse Gyms | Fittner{% endblock %}
+{% block page_heading %}Browse Gyms{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/client_browse_gyms.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="fc-page">
+<div id="loading-state" class="fc-state fc-state--loading" role="status" aria-live="polite">Loading gyms...</div>
+<div id="error-state" class="fc-state fc-state--error" role="alert" hidden></div>
+<div id="gym-grid" class="fc-grid"></div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/client/browse_gyms.js' %}"></script>
+{% endblock %}

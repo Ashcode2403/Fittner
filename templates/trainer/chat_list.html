@@ -1,0 +1,23 @@
+{% extends "trainer_base.html" %}
+{% load static %}
+
+{% block title %}Client Messages | Fittner Trainer{% endblock %}
+{% block page_heading %}Client Messages{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/trainer/trainer_chat_list.css' %}">
+
+<div class="ft-page">
+    <div id="loading-state" class="ft-state ft-state--loading" role="status" aria-live="polite">Loading conversations...</div>
+    <div id="error-state" class="ft-state ft-state--error" role="alert" hidden></div>
+
+    <div id="chat-list" class="ft-list"></div>
+    <div id="empty-msg" class="ft-empty" hidden>
+        No messages yet. When clients reach out to you, conversations will appear here.
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/trainer/chat_list.js' %}"></script>
+{% endblock %}

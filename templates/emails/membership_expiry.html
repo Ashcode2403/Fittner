@@ -1,0 +1,39 @@
+{% extends "emails/base_email.html" %}
+
+{% block email_title %}Membership Expiry Notice - Fittner{% endblock %}
+{% block header_tag %}Membership Notice{% endblock %}
+
+{% block email_content %}
+<h1 style="margin: 0 0 16px; font-family: 'Space Grotesk', -apple-system, Arial, sans-serif; font-size: 22px; font-weight: 700; color: #15140f;">
+    Membership Expiry Notification
+</h1>
+
+<p style="margin: 0 0 20px; font-size: 15px; color: #4a4638; line-height: 1.6;">
+    Hi {{ recipient_name|default:"there" }}, 
+    {% if days_left and days_left > 0 %}
+        your <strong>{{ membership.plan.name }}</strong> membership will expire in <strong>{{ days_left }} days</strong> on <strong>{{ membership.end_date }}</strong>.
+    {% else %}
+        your <strong>{{ membership.plan.name }}</strong> membership has expired on <strong>{{ membership.end_date }}</strong>.
+    {% endif %}
+</p>
+
+<!-- Expiry Alert Card -->
+<div style="background-color: #fff9eb; border: 1px solid #fed7d7; border-left: 4px solid #de9700; border-radius: 8px; padding: 16px 20px; margin: 0 0 24px;">
+    <p style="margin: 0 0 6px; font-size: 14px; font-weight: 700; color: #de9700;">
+        {% if days_left and days_left > 0 %}Action Required to Prevent Interruption{% else %}Membership Inactive{% endif %}
+    </p>
+    <p style="margin: 0; font-size: 14px; color: #4a4638;">
+        Renew your plan today to keep accessing premium trainers, community feeds, and facility amenities without disruption.
+    </p>
+</div>
+
+<table role="presentation" border="0" cellspacing="0" cellpadding="0" style="margin: 24px 0;">
+    <tr>
+        <td align="center" style="border-radius: 8px; background-color: #f9b51b;">
+            <a href="{{ action_url|default:'http://127.0.0.1:8000/clients/payments/' }}" style="display: inline-block; padding: 13px 28px; font-family: 'Space Grotesk', -apple-system, Arial, sans-serif; font-size: 14px; font-weight: 700; color: #15140f; text-decoration: none; border-radius: 8px; border: 1px solid #de9700;">
+                Renew Membership &rarr;
+            </a>
+        </td>
+    </tr>
+</table>
+{% endblock %}

@@ -1,0 +1,50 @@
+.cover { position: relative; height: 190px; overflow: hidden; border: 1px solid var(--line); border-radius: 7px; background: var(--ink); }
+.cover img { width: 100%; height: 100%; object-fit: cover; opacity: .82; }
+.profile-head { display: flex; align-items: flex-end; gap: 17px; margin: -38px 20px 22px; position: relative; z-index: 1; }
+.avatar-lg { width: 94px; height: 94px; flex: 0 0 auto; border: 4px solid var(--paper-alt); border-radius: 50%; background: var(--yellow-pale); object-fit: cover; }
+.profile-info { min-width: 0; flex: 1; padding-bottom: 6px; }
+.profile-info h2 { margin: 0 0 8px; font-size: 23px; }
+.profile-info .sub { display: flex; flex-wrap: wrap; gap: 8px 16px; color: var(--ink-mid); font-size: 11px; }
+.profile-info .sub > span { display: inline-flex; align-items: center; gap: 6px; }
+.profile-info .sub svg { width: 15px; height: 15px; }
+.profile-actions { flex: 0 0 auto; padding-bottom: 7px; }
+.btn { display: inline-flex; min-height: 36px; align-items: center; justify-content: center; padding: 8px 14px; border-radius: 99px; font-size: 12px; font-weight: 600; }
+.btn-outline { border: 1px solid var(--line); background: var(--paper); }
+.btn-outline:hover { border-color: var(--ink); }
+.stat-strip-profile { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.mini-stat { padding: 15px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); text-align: center; }
+.mini-stat .n { color: var(--ink); font-family: var(--display); font-size: 20px; font-weight: 700; }
+.mini-stat .l { margin-top: 4px; color: var(--ink-mid); font-size: 10px; }
+.profile-grid { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(250px, .8fr); align-items: start; gap: 14px; }
+.section-card { margin-bottom: 14px; padding: 17px; border: 1px solid var(--line); border-radius: 7px; background: var(--paper); }
+.section-card h3 { margin: 0 0 13px; font-size: 14px; }
+.section-card > p { margin: 0; color: var(--ink-soft); font-size: 12px; line-height: 1.7; }
+.goal-chip-row { display: flex; flex-wrap: wrap; gap: 7px; }
+.goal-chip { padding: 7px 10px; border: 1px solid #f1d991; border-radius: 99px; color: var(--ink-soft); background: var(--yellow-pale); font-size: 11px; font-weight: 600; }
+.badge-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.achievement { display: flex; min-height: 54px; align-items: center; gap: 9px; padding: 9px; border: 1px solid var(--line); border-radius: 6px; }
+.achievement .ic { display: grid; width: 33px; height: 33px; flex: 0 0 auto; place-items: center; border-radius: 6px; color: var(--yellow-deep); background: var(--yellow-pale); }
+.achievement .ic svg { width: 17px; height: 17px; }
+.achievement .n { font-size: 10px; font-weight: 700; line-height: 1.4; }
+.trainer-mini-row { display: flex; flex-direction: column; gap: 12px; }
+.empty-note { padding: 14px 0; color: var(--ink-mid); font-size: 11px; }
+
+@media (max-width: 760px) {
+    .cover { height: 150px; }
+    .profile-head { align-items: center; flex-wrap: wrap; gap: 10px 13px; margin: -32px 12px 18px; }
+    .avatar-lg { width: 76px; height: 76px; }
+    .profile-info { flex-basis: calc(100% - 95px); padding: 20px 0 0; }
+    .profile-info h2 { font-size: 20px; }
+    .profile-actions { margin-left: 89px; padding: 0; }
+    .stat-strip-profile { gap: 8px; }
+    .mini-stat { padding: 12px 7px; }
+    .mini-stat .l { line-height: 1.4; }
+    .profile-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+}
+
+@media (max-width: 420px) {
+    .profile-head { margin-right: 5px; margin-left: 5px; }
+    .profile-info .sub { flex-direction: column; gap: 5px; }
+    .badge-grid { grid-template-columns: minmax(0, 1fr); }
+    .mini-stat .n { font-size: 18px; }
+}

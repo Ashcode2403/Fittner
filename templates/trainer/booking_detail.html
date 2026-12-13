@@ -1,0 +1,48 @@
+{% extends "trainer_base.html" %}
+{% load static %}
+
+{% block title %}Booking Detail | Fittner Trainer{% endblock %}
+{% block page_heading %}Booking Details{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/trainer/trainer_booking_detail.css' %}">
+
+<script>const BOOKING_ID = window.location.pathname.split('/').filter(Boolean).at(-1);</script>
+
+<div class="ft-page">
+    <div id="loading-state" class="ft-state ft-state--loading" role="status" aria-live="polite">Loading booking details...</div>
+    <div id="error-state" class="ft-state ft-state--error" role="alert" hidden></div>
+
+    <div id="booking-detail-content" hidden>
+        <div class="ft-card ft-card--accent">
+            <div class="ft-bd-head">
+                <div>
+                    <h3 id="svc-name">Session</h3>
+                    <span id="booking-status-badge">STATUS</span>
+                </div>
+                <div id="booking-price">$0.00</div>
+            </div>
+
+            <div class="ft-bd-body ft-dl">
+                <div><span class="ft-dl__label">Client:</span> <strong id="client-email">client@example.com</strong></div>
+                <div><span class="ft-dl__label">Date:</span> <span id="booking-date">YYYY-MM-DD</span></div>
+                <div><span class="ft-dl__label">Time:</span> <span id="booking-time">HH:MM - HH:MM</span></div>
+                <div><span class="ft-dl__label">Client Notes:</span> <span id="booking-notes">None</span></div>
+                <div id="cancel-reason-row" hidden><span class="ft-dl__label">Cancellation:</span> <span id="booking-cancel-reason"></span></div>
+            </div>
+
+            <div id="action-bar">
+                <button id="btn-action-confirm" class="ft-btn ft-btn--success" hidden>Accept Booking</button>
+                <button id="btn-action-complete" class="ft-btn ft-btn--dark" hidden>Mark Completed</button>
+                <button id="btn-action-cancel" class="ft-btn ft-btn--danger" hidden>Cancel Booking</button>
+            </div>
+        </div>
+
+        <div><a href="/trainer/bookings/" class="ft-link">&larr; Back to all bookings</a></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/trainer/booking_detail.js' %}"></script>
+{% endblock %}

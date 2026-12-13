@@ -1,0 +1,69 @@
+{% extends "emails/base_email.html" %}
+
+{% block email_title %}Welcome to Fittner!{% endblock %}
+{% block header_tag %}Welcome{% endblock %}
+
+{% block email_content %}
+<h1 style="margin: 0 0 16px; font-family: 'Space Grotesk', -apple-system, Arial, sans-serif; font-size: 24px; font-weight: 700; color: #15140f; line-height: 1.3;">
+    Welcome to Fittner, {{ user.first_name|default:"Athlete" }}!
+</h1>
+
+<p style="margin: 0 0 20px; font-size: 15px; color: #4a4638; line-height: 1.6;">
+    We're excited to have you on board! Your Fittner account is now active and ready. Whether you're here to reach your fitness goals, coach clients, or manage your gym community, Fittner gives you the tools you need.
+</p>
+
+<!-- Account Summary Card -->
+<table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="background-color: #faf8f3; border: 1px solid #ece7dc; border-radius: 10px; margin: 0 0 24px; padding: 18px 20px;">
+    <tr>
+        <td>
+            <p style="margin: 0 0 8px; font-size: 12px; font-weight: 700; color: #7a7566; text-transform: uppercase; letter-spacing: 0.5px;">
+                Account Details
+            </p>
+            <table role="presentation" width="100%" border="0" cellspacing="0" cellpadding="0" style="font-size: 14px;">
+                <tr>
+                    <td style="padding: 4px 0; color: #7a7566; width: 35%;">Email:</td>
+                    <td style="padding: 4px 0; color: #15140f; font-weight: 600;">{{ user.email }}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 4px 0; color: #7a7566;">Account Role:</td>
+                    <td style="padding: 4px 0; color: #15140f; font-weight: 600;">{{ user.get_role_display|default:user.role }}</td>
+                </tr>
+                <tr>
+                    <td style="padding: 4px 0; color: #7a7566;">Status:</td>
+                    <td style="padding: 4px 0; color: #1e8951; font-weight: 600;">Active</td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+
+<!-- Role-specific guidance -->
+{% if user.role == 'TRAINER' %}
+<p style="margin: 0 0 20px; font-size: 14px; color: #4a4638;">
+    <strong>Next Step:</strong> Complete your trainer profile, configure your availability, and submit verification documents to start accepting client bookings.
+</p>
+{% elif user.role == 'GYM' %}
+<p style="margin: 0 0 20px; font-size: 14px; color: #4a4638;">
+    <strong>Next Step:</strong> Complete your gym profile, list your amenities and membership plans, and get verified to welcome new members.
+</p>
+{% else %}
+<p style="margin: 0 0 20px; font-size: 14px; color: #4a4638;">
+    <strong>Next Step:</strong> Browse certified personal trainers, explore nearby gym facilities, and book your first session.
+</p>
+{% endif %}
+
+<!-- Action Button -->
+<table role="presentation" border="0" cellspacing="0" cellpadding="0" style="margin: 24px 0;">
+    <tr>
+        <td align="center" style="border-radius: 8px; background-color: #f9b51b;">
+            <a href="{{ action_url|default:'http://127.0.0.1:8000/' }}" style="display: inline-block; padding: 13px 28px; font-family: 'Space Grotesk', -apple-system, Arial, sans-serif; font-size: 14px; font-weight: 700; color: #15140f; text-decoration: none; border-radius: 8px; border: 1px solid #de9700;">
+                Go to Dashboard &rarr;
+            </a>
+        </td>
+    </tr>
+</table>
+
+<p style="margin: 0; font-size: 13px; color: #7a7566;">
+    If you did not sign up for Fittner, please ignore this email or reply to contact our support team.
+</p>
+{% endblock %}

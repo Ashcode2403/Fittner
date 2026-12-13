@@ -1,0 +1,50 @@
+{% extends "gym_base.html" %}
+{% load static %}
+
+{% block title %}Manage Trainers | Fittner Gym{% endblock %}
+{% block page_heading %}Facility Trainers &amp; Coaches{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/gym/gym_trainers.css' %}">
+
+<div class="fg-page">
+    <div id="loading-state" class="fg-state fg-state--loading" role="status" aria-live="polite">Loading affiliated coaches...</div>
+    <div id="error-state" class="fg-state fg-state--error" role="alert" hidden></div>
+
+    <div id="trainers-content" hidden>
+        <!-- Add/Affiliate Trainer Form Card -->
+        <div class="fg-card fg-card--accent">
+            <h3 class="fg-card__title">Affiliate a Trainer to Your Facility</h3>
+            <p class="fg-card__text">
+                Select a verified coach from the platform network to assign them to your gym floor.
+            </p>
+            <form id="affiliateTrainerForm" class="fg-affiliate">
+                <div class="fg-field fg-affiliate__coach">
+                    <label class="fg-label" for="trainer-select">Select Coach</label>
+                    <select id="trainer-select" class="fg-input" required>
+                        <option value="">Loading platform trainers...</option>
+                    </select>
+                </div>
+                <div class="fg-field fg-affiliate__date">
+                    <label class="fg-label" for="trainer-joined-date">Joined Date</label>
+                    <input type="date" id="trainer-joined-date" class="fg-input">
+                </div>
+                <button type="submit" id="btn-affiliate" class="fg-btn fg-btn--dark">
+                    Affiliate Trainer
+                </button>
+            </form>
+        </div>
+
+        <!-- Active Trainers List -->
+        <h3 class="fg-section-title">Currently Affiliated Coaches</h3>
+        <div id="gym-trainers-list" class="fg-list"></div>
+        <div id="gym-trainers-empty" class="fg-empty" hidden>
+            No trainers affiliated to your gym yet. Use the selector above to link trainers.
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/gym/trainers.js' %}"></script>
+{% endblock %}

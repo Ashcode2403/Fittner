@@ -1,0 +1,292 @@
+{% extends "admin_base.html" %}
+{% load static %}
+{% block title %}Membership Management | Fittner Admin{% endblock %}
+{% block page_heading %}Membership Management{% endblock %}
+
+{% block content %}
+
+<!-- Tabs -->
+<div class="ap-tabs">
+  <button class="ap-tab active" data-tab="plans">Membership Plans</button>
+  <button class="ap-tab" data-tab="subscriptions">User Subscriptions</button>
+</div>
+
+<!-- ═══════════════════ PLANS TAB ═══════════════════ -->
+<div class="ap-tab-panel active" id="tab-plans">
+  <div class="ap-section-header">
+    <div>
+      <div class="ap-section-title">Membership Plans</div>
+      <div class="ap-section-sub">Create and edit subscription tiers. Existing subscribers keep their original price.</div>
+    </div>
+    <div class="ap-section-actions">
+      <button class="ap-btn ap-btn--primary" id="btn-create-plan">
+        <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New Plan
+      </button>
+    </div>
+  </div>
+
+  <div id="plans-loading" class="ap-state"><div class="ap-spinner"></div>Loading plans…</div>
+  <div id="plans-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px"></div>
+</div>
+
+<!-- ═══════════════════ SUBSCRIPTIONS TAB ═══════════════════ -->
+<div class="ap-tab-panel" id="tab-subscriptions">
+  <div class="ap-section-header">
+    <div><div class="ap-section-title">User Subscriptions</div><div class="ap-section-sub">All active and historical memberships.</div></div>
+  </div>
+  <div class="ap-filters">
+    <input type="text" id="sub-search" class="ap-filter-input" placeholder="Search by email…">
+    <select id="sub-status" class="ap-filter-select">
+      <option value="">All Statuses</option>
+      <option value="ACTIVE">Active</option>
+      <option value="EXPIRED">Expired</option>
+      <option value="CANCELLED">Cancelled</option>
+    </select>
+    <button class="ap-btn ap-btn--ghost" id="sub-filter-btn">Filter</button>
+  </div>
+  <div class="ap-card ap-card--no-pad">
+    <div id="sub-loading" class="ap-state"><div class="ap-spinner"></div>Loading…</div>
+    <div id="sub-empty" class="ap-state" style="display:none">No subscriptions found.</div>
+    <div class="ap-table-wrap" id="sub-table-wrap" style="display:none">
+      <table class="ap-table">
+        <thead><tr><th>ID</th><th>User</th><th>Plan</th><th>Price</th><th>Status</th><th>Start</th><th>End</th><th>Actions</th></tr></thead>
+        <tbody id="sub-tbody"></tbody>
+      </table>
+    </div>
+    <div class="ap-pagination" id="sub-pagination" style="padding:16px 20px;display:none">
+      <span class="ap-pagination-info" id="sub-page-info"></span>
+      <button class="ap-page-btn" id="sub-prev">‹ Prev</button>
+      <span id="sub-page-cur" style="font-size:13px;color:var(--admin-text-muted)"></span>
+      <button class="ap-page-btn" id="sub-next">Next ›</button>
+    </div>
+  </div>
+</div>
+
+<!-- Create/Edit Plan Modal -->
+<div class="ap-modal-backdrop" id="plan-modal" role="dialog" aria-modal="true">
+  <div class="ap-modal" style="max-width:480px">
+    <div class="ap-modal-title">
+      <span id="plan-modal-title">Create Plan</span>
+      <button class="ap-modal-close" onclick="closeModal('plan-modal')">✕</button>
+    </div>
+    <div class="ap-modal-body">
+      <input type="hidden" id="plan-id">
+      <div class="ap-form-group">
+        <label class="ap-form-label">Plan Name *</label>
+        <input type="text" id="plan-name" class="ap-form-input" placeholder="e.g. Premium Monthly">
+      </div>
+      <div class="ap-form-group">
+        <label class="ap-form-label">Description</label>
+        <textarea id="plan-desc" class="ap-form-textarea" rows="2" placeholder="What's included?"></textarea>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px">
+        <div class="ap-form-group">
+          <label class="ap-form-label">Price (₹) *</label>
+          <input type="number" id="plan-price" class="ap-form-input" placeholder="0.00" step="0.01" min="0">
+        </div>
+        <div class="ap-form-group">
+          <label class="ap-form-label">Duration (months) *</label>
+          <select id="plan-duration" class="ap-form-select">
+            <option value="1">1 Month</option>
+            <option value="3">3 Months</option>
+            <option value="12">12 Months</option>
+          </select>
+        </div>
+      </div>
+      <div class="ap-form-group" id="plan-active-group" style="display:none">
+        <label class="ap-form-label" style="display:flex;align-items:center;gap:8px;cursor:pointer">
+          <input type="checkbox" id="plan-active" checked style="width:16px;height:16px"> Active (visible to users)
+        </label>
+      </div>
+    </div>
+    <div class="ap-modal-actions">
+      <button class="ap-btn ap-btn--ghost" onclick="closeModal('plan-modal')">Cancel</button>
+      <button class="ap-btn ap-btn--primary" id="plan-save-btn">Save Plan</button>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+const subState = { page: 1, pageSize: 20, total: 0, totalPages: 1 };
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// ── Tab switching ─────────────────────────────────────────────────────────
+document.querySelectorAll('.ap-tab').forEach(tab => {
+  tab.addEventListener('click', () => {
+    document.querySelectorAll('.ap-tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.ap-tab-panel').forEach(p => p.classList.remove('active'));
+    tab.classList.add('active');
+    document.getElementById('tab-' + tab.dataset.tab).classList.add('active');
+    if (tab.dataset.tab === 'subscriptions') loadSubscriptions();
+  });
+});
+
+// ── Plans ─────────────────────────────────────────────────────────────────
+async function loadPlans() {
+  const res = await AP.apiFetch('/api/v1/admin/membership-plans/');
+  if (!res) return;
+  const data = await res.json();
+  document.getElementById('plans-loading').style.display = 'none';
+
+  const grid = document.getElementById('plans-grid');
+  if (!data.results || data.results.length === 0) {
+    grid.innerHTML = '<div class="ap-state">No plans yet. Create one.</div>';
+    return;
+  }
+
+  grid.innerHTML = data.results.map(p => `
+    <div class="ap-card" style="margin-bottom:0">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:12px">
+        <div>
+          <div style="font-size:16px;font-weight:700;color:var(--admin-text)">${p.name}</div>
+          <div style="font-size:12px;color:var(--admin-text-muted);margin-top:3px">${p.description || '—'}</div>
+        </div>
+        ${p.is_active ? '<span class="ap-badge ap-badge--green">Active</span>' : '<span class="ap-badge ap-badge--gray">Inactive</span>'}
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px">
+        <div style="text-align:center;background:var(--admin-surface-2);border-radius:6px;padding:10px">
+          <div style="font-size:18px;font-weight:700;color:var(--admin-primary)">${AP.fmtCurrency(p.price)}</div>
+          <div style="font-size:10px;color:var(--admin-text-muted)">Price</div>
+        </div>
+        <div style="text-align:center;background:var(--admin-surface-2);border-radius:6px;padding:10px">
+          <div style="font-size:18px;font-weight:700;color:var(--admin-text)">${p.duration_months}</div>
+          <div style="font-size:10px;color:var(--admin-text-muted)">Months</div>
+        </div>
+        <div style="text-align:center;background:var(--admin-surface-2);border-radius:6px;padding:10px">
+          <div style="font-size:18px;font-weight:700;color:var(--admin-text)">${p.subscriber_count}</div>
+          <div style="font-size:10px;color:var(--admin-text-muted)">Subscribers</div>
+        </div>
+      </div>
+      <button class="ap-btn ap-btn--ghost" style="width:100%" onclick="editPlan(${JSON.stringify(p).replace(/"/g,'&quot;')})">Edit Plan</button>
+    </div>
+  `).join('');
+}
+
+function openCreatePlan() {
+  document.getElementById('plan-id').value = '';
+  document.getElementById('plan-name').value = '';
+  document.getElementById('plan-desc').value = '';
+  document.getElementById('plan-price').value = '';
+  document.getElementById('plan-duration').value = '1';
+  document.getElementById('plan-active-group').style.display = 'none';
+  document.getElementById('plan-modal-title').textContent = 'Create Plan';
+  document.getElementById('plan-modal').classList.add('open');
+}
+
+function editPlan(p) {
+  document.getElementById('plan-id').value = p.id;
+  document.getElementById('plan-name').value = p.name;
+  document.getElementById('plan-desc').value = p.description || '';
+  document.getElementById('plan-price').value = parseFloat(p.price).toFixed(2);
+  document.getElementById('plan-duration').value = p.duration_months;
+  document.getElementById('plan-active').checked = p.is_active;
+  document.getElementById('plan-active-group').style.display = 'block';
+  document.getElementById('plan-modal-title').textContent = 'Edit Plan';
+  document.getElementById('plan-modal').classList.add('open');
+}
+
+document.getElementById('btn-create-plan').addEventListener('click', openCreatePlan);
+document.getElementById('plan-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal('plan-modal'); });
+
+document.getElementById('plan-save-btn').addEventListener('click', async () => {
+  const id    = document.getElementById('plan-id').value;
+  const name  = document.getElementById('plan-name').value.trim();
+  const price = document.getElementById('plan-price').value;
+  const dur   = document.getElementById('plan-duration').value;
+  const desc  = document.getElementById('plan-desc').value.trim();
+  const active = document.getElementById('plan-active').checked;
+
+  if (!name || !price || !dur) { AP.toast('Name, price, and duration are required.', 'warning'); return; }
+
+  let res;
+  if (id) {
+    res = await AP.apiFetch(`/api/v1/admin/membership-plans/${id}/edit/`, {
+      method: 'PATCH', body: JSON.stringify({ name, description: desc, price, duration_months: dur, is_active: active }),
+    });
+  } else {
+    res = await AP.apiFetch('/api/v1/admin/membership-plans/create/', {
+      method: 'POST', body: JSON.stringify({ name, description: desc, price, duration_months: dur }),
+    });
+  }
+
+  if (res && res.ok) {
+    AP.toast(id ? 'Plan updated.' : 'Plan created.', 'success');
+    closeModal('plan-modal');
+    loadPlans();
+  } else {
+    const d = await res?.json();
+    AP.toast(d?.detail || 'Failed.', 'error');
+  }
+});
+
+// ── Subscriptions ─────────────────────────────────────────────────────────
+async function loadSubscriptions() {
+  const search = document.getElementById('sub-search').value.trim();
+  const sstatus = document.getElementById('sub-status').value;
+
+  let url = `/api/v1/admin/memberships/?page=${subState.page}&page_size=${subState.pageSize}`;
+  if (search)  url += '&search='  + encodeURIComponent(search);
+  if (sstatus) url += '&status='  + sstatus;
+
+  document.getElementById('sub-loading').style.display = 'flex';
+  document.getElementById('sub-table-wrap').style.display = 'none';
+  document.getElementById('sub-empty').style.display = 'none';
+  document.getElementById('sub-pagination').style.display = 'none';
+
+  const res = await AP.apiFetch(url);
+  if (!res) return;
+  const data = await res.json();
+  document.getElementById('sub-loading').style.display = 'none';
+
+  if (!data.results || data.results.length === 0) {
+    document.getElementById('sub-empty').style.display = 'flex';
+    return;
+  }
+
+  subState.total = data.count; subState.totalPages = data.total_pages;
+
+  document.getElementById('sub-tbody').innerHTML = data.results.map(m => `
+    <tr>
+      <td class="muted">#${m.id}</td>
+      <td>${m.user_email}</td>
+      <td>${m.plan_name}</td>
+      <td>${AP.fmtCurrency(m.plan_price)}</td>
+      <td>${AP.statusBadge(m.status)}</td>
+      <td class="muted">${AP.fmtDate(m.start_date)}</td>
+      <td class="muted">${AP.fmtDate(m.end_date)}</td>
+      <td>${m.status !== 'CANCELLED'
+        ? `<button class="ap-btn ap-btn--danger ap-btn--sm" onclick="cancelMembership(${m.id})">Cancel</button>`
+        : '—'}</td>
+    </tr>
+  `).join('');
+
+  document.getElementById('sub-table-wrap').style.display = 'block';
+  document.getElementById('sub-pagination').style.display = 'flex';
+  document.getElementById('sub-page-info').textContent = `${data.count} subscriptions`;
+  document.getElementById('sub-page-cur').textContent  = `Page ${subState.page} of ${subState.totalPages}`;
+  document.getElementById('sub-prev').disabled = subState.page <= 1;
+  document.getElementById('sub-next').disabled = subState.page >= subState.totalPages;
+}
+
+async function cancelMembership(mid) {
+  AP.confirm('Cancel this membership subscription?', async () => {
+    const res = await AP.apiFetch(`/api/v1/admin/memberships/${mid}/cancel/`, { method: 'POST' });
+    if (res && res.ok) {
+      AP.toast('Membership cancelled.', 'success');
+      loadSubscriptions();
+    } else {
+      AP.toast('Failed.', 'error');
+    }
+  });
+}
+
+document.getElementById('sub-filter-btn').addEventListener('click', () => { subState.page = 1; loadSubscriptions(); });
+document.getElementById('sub-search').addEventListener('keydown', e => { if (e.key === 'Enter') { subState.page = 1; loadSubscriptions(); } });
+document.getElementById('sub-prev').addEventListener('click', () => { if (subState.page > 1) { subState.page--; loadSubscriptions(); } });
+document.getElementById('sub-next').addEventListener('click', () => { if (subState.page < subState.totalPages) { subState.page++; loadSubscriptions(); } });
+
+loadPlans();
+</script>
+{% endblock %}

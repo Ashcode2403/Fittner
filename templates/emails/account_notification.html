@@ -1,0 +1,35 @@
+{% extends "emails/base_email.html" %}
+
+{% block email_title %}{{ subject|default:"Account Notification" }} - Fittner{% endblock %}
+{% block header_tag %}Security &amp; Account{% endblock %}
+
+{% block email_content %}
+<h1 style="margin: 0 0 16px; font-family: 'Space Grotesk', -apple-system, Arial, sans-serif; font-size: 22px; font-weight: 700; color: #15140f;">
+    {{ title|default:"Important Account Update" }}
+</h1>
+
+<p style="margin: 0 0 20px; font-size: 15px; color: #4a4638; line-height: 1.6;">
+    Hi {{ recipient_name|default:"there" }},
+</p>
+
+<!-- Message Container -->
+<div style="background-color: #faf8f3; border: 1px solid #ece7dc; border-radius: 10px; padding: 20px; margin: 0 0 24px; font-size: 15px; color: #15140f; line-height: 1.6;">
+    {{ message|linebreaksbr }}
+</div>
+
+{% if action_url and action_text %}
+<table role="presentation" border="0" cellspacing="0" cellpadding="0" style="margin: 24px 0;">
+    <tr>
+        <td align="center" style="border-radius: 8px; background-color: #f9b51b;">
+            <a href="{{ action_url }}" style="display: inline-block; padding: 13px 28px; font-family: 'Space Grotesk', -apple-system, Arial, sans-serif; font-size: 14px; font-weight: 700; color: #15140f; text-decoration: none; border-radius: 8px; border: 1px solid #de9700;">
+                {{ action_text }} &rarr;
+            </a>
+        </td>
+    </tr>
+</table>
+{% endif %}
+
+<p style="margin: 0; font-size: 13px; color: #7a7566;">
+    If you did not authorize or recognize this activity, please contact support immediately at <a href="mailto:ashfaque3392@gmail.com" style="color: #de9700; text-decoration: none; font-weight: 600;">ashfaque3392@gmail.com</a>.
+</p>
+{% endblock %}

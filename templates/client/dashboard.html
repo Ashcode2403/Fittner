@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Client Dashboard | Fittner{% endblock %}
+{% block page_heading %}Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/client_dashboard.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="fc-page">
+<section class="greet" aria-labelledby="greeting-title">
+    <span class="eyebrow"><span class="chip"></span> Home</span>
+    <h2 id="greeting-title">Welcome back<span id="greeting-name"></span></h2>
+    <p>Here's what's happening across your fitness network today.</p>
+    <a id="complete-profile-link" class="fc-btn fc-btn--dark fc-greet-cta" href="/clients/profile/#complete-profile" hidden style="display:none">Complete profile</a>
+</section>
+
+<section class="stat-row" aria-label="Your activity">
+    <article class="stat-card">
+        <div class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 9h18M8 3v4m8-4v4"/></svg></div>
+        <div><div class="stat-value" id="stat-upcoming">—</div><div class="stat-label">Upcoming sessions</div></div>
+    </article>
+    <article class="stat-card">
+        <div class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M8 21h8m-4-4v4M7 4h10v4a5 5 0 0 1-10 0V4Zm0 2H4a3 3 0 0 0 3 3m10-3h3a3 3 0 0 1-3 3"/></svg></div>
+        <div><div class="stat-value" id="stat-completed">—</div><div class="stat-label">Completed sessions</div></div>
+    </article>
+    <article class="stat-card">
+        <div class="stat-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none"><path d="M12 2s-6 6-6 11a6 6 0 0 0 12 0c0-2-1-3-1-3s-1 2-2 2c1-3-1-5-1-8-.5 2-3 4-3 7 0-4 1-6 1-9Z"/></svg></div>
+        <div><div class="stat-value" id="stat-posts">—</div><div class="stat-label">Feed posts today</div></div>
+    </article>
+</section>
+
+<div class="dash-grid">
+    <!-- ── Dynamic Feed ───────────────────────────────────────────────── -->
+    <section class="feed-column" aria-label="Fitness network updates">
+        <div id="dashboard-feed-loading">Loading your feed…</div>
+        <div id="dashboard-feed-empty">No posts to show yet. Follow some trainers to see their updates!</div>
+        <div id="dashboard-feed-error">Could not load feed. Please refresh the page.</div>
+        <div id="dashboard-feed-list"></div>
+        <button id="load-more-btn" type="button">Load more posts</button>
+    </section>
+
+    <aside class="dashboard-aside" aria-label="Your fitness network">
+        <section class="side-card">
+            <div class="side-card-heading">
+                <h2>Upcoming Bookings</h2>
+                <a href="/clients/bookings/" aria-label="View all bookings" title="View all bookings">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                </a>
+            </div>
+            <div id="upcoming-bookings-list">
+                <p class="fc-note">Loading bookings…</p>
+            </div>
+            <a href="/clients/bookings/" class="text-link">View all bookings <span aria-hidden="true">→</span></a>
+        </section>
+
+        <section class="side-card">
+            <div class="side-card-heading">
+                <h2>Trainer Services</h2>
+                <a href="/clients/trainers/" aria-label="Browse trainer services" title="Browse trainer services">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                </a>
+            </div>
+            <div id="trainer-services-list">
+                <p class="fc-note">Loading services…</p>
+            </div>
+            <a href="/clients/trainers/" class="text-link">Browse trainers <span aria-hidden="true">→</span></a>
+        </section>
+
+        <section class="side-card">
+            <div class="side-card-heading">
+                <h2>Suggested Trainers</h2>
+                <a href="/clients/trainers/" aria-label="Browse trainers" title="Browse trainers">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+                </a>
+            </div>
+            <div id="suggested-trainers-list">
+                <p class="fc-note">Loading trainers…</p>
+            </div>
+            <a href="/clients/trainers/" class="text-link">Browse all trainers <span aria-hidden="true">→</span></a>
+        </section>
+    </aside>
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/client/dashboard.js' %}" defer></script>
+<script type="module" src="{% static 'js/client/dashboard_feed.js' %}?v=20261011-dashboard-lists"></script>
+{% endblock %}

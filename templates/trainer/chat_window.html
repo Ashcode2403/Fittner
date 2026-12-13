@@ -1,0 +1,33 @@
+{% extends "trainer_base.html" %}
+{% load static %}
+
+{% block title %}Chat | Fittner Trainer{% endblock %}
+{% block page_heading %}Conversation{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/trainer/trainer_chat_window.css' %}">
+
+<script>const CONVERSATION_ID = window.location.pathname.split('/').filter(Boolean).at(-1);</script>
+
+<div class="ft-page">
+    <div id="loading-state" class="ft-state ft-state--loading" role="status" aria-live="polite">Loading messages...</div>
+    <div id="chat-error" class="ft-state ft-state--error" role="alert" hidden></div>
+
+    {# Inline display:flex is intentionally kept from the original so visibility behaviour is unchanged. #}
+    <div id="chat-container" class="ft-chat" hidden style="display:flex">
+        <div class="ft-chat__back">
+            <a href="/trainer/messages/" class="ft-link">&larr; Back to Messages</a>
+        </div>
+        <div id="messages-container" class="ft-messages" role="log" aria-label="Messages"></div>
+        <div class="ft-composer">
+            <label class="ft-sr-only" for="message-input">Message</label>
+            <input type="text" id="message-input" class="ft-input" placeholder="Type a message...">
+            <button id="send-btn" class="ft-btn ft-btn--dark">Send</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/trainer/chat_window.js' %}?v=20261009-2"></script>
+{% endblock %}

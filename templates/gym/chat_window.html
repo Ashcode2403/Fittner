@@ -1,0 +1,33 @@
+{% extends "gym_base.html" %}
+{% load static %}
+
+{% block title %}Chat | Fittner Gym{% endblock %}
+{% block page_heading %}Conversation{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/gym/gym_chat_window.css' %}">
+
+<script>const CONVERSATION_ID = window.location.pathname.split('/').filter(Boolean).at(-1);</script>
+
+<div class="fg-page">
+    <div id="loading-state" class="fg-state fg-state--loading" role="status" aria-live="polite">Loading messages...</div>
+    <div id="chat-error" class="fg-state fg-state--error" role="alert" hidden></div>
+
+    {# Inline display:flex is intentionally kept from the original so visibility behaviour is unchanged. #}
+    <div id="chat-container" class="fg-chat" hidden style="display:flex">
+        <div class="fg-chat__back">
+            <a href="/gym/messages/" class="fg-link">&larr; Back to Messages</a>
+        </div>
+        <div id="messages-container" class="fg-messages" role="log" aria-label="Messages"></div>
+        <div class="fg-composer">
+            <label class="fg-sr-only" for="message-input">Message</label>
+            <input type="text" id="message-input" class="fg-input" placeholder="Type a message...">
+            <button id="send-btn" class="fg-btn fg-btn--dark">Send</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/gym/chat_window.js' %}?v=20261009-2"></script>
+{% endblock %}

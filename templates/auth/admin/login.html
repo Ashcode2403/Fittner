@@ -1,0 +1,64 @@
+{% extends "authbase.html" %}
+{% load static %}
+
+{% block title %}Admin Login | Fittner{% endblock %}
+
+{% block auth_panel %}
+    <img class="panel-photo" src="https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=1400&q=85&auto=format&fit=crop" alt="Gym control panel">
+    <div class="panel-top">
+        <a href="/" class="logo" aria-label="Fittner home"><span class="logo-mark" style="background:#dc2626">F</span><span>FITTNER</span></a>
+        <span class="role-badge" style="background:#dc2626;color:#fff"><span class="chip" style="background:#fff"></span> Admin Console</span>
+    </div>
+    <div class="panel-bottom">
+        <h2>Platform Operations &amp; Governance.</h2>
+        <p>Monitor platform activity, verify facilities and trainers, inspect directories, and oversee community moderation.</p>
+        <div class="stat-row">
+            <div><div class="n">10K+</div><div class="l">Users</div></div>
+            <div><div class="n">500+</div><div class="l">Trainers</div></div>
+            <div><div class="n">50+</div><div class="l">Gyms</div></div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block content %}
+    <a href="/" class="logo mobile-logo" aria-label="Fittner home"><span class="logo-mark">F</span><span>FITTNER</span></a>
+    <nav class="role-switch" aria-label="Account type">
+        <a href="/trainer/login/">Trainer</a>
+        <a href="/client/login/">Client</a>
+        <a href="/gym/login/">Gym</a>
+        <a href="/admin-portal/login/" class="active" aria-current="page">Admin</a>
+    </nav>
+    <header class="form-head">
+        <span class="eyebrow" style="color:#dc2626"><span class="chip" style="background:#dc2626"></span> System Access</span>
+        <h1>Administrator Login</h1>
+        <p>Restricted platform access. Authorized personnel only.</p>
+    </header>
+    <form id="admin-login-form" novalidate>
+        <div class="field">
+            <label for="email">Admin Email</label>
+            <div class="input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 4h16v16H4V4z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 6l8 7 8-7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <input type="email" id="email" name="email" placeholder="admin@fittner.com" autocomplete="email" required>
+            </div>
+        </div>
+        <div class="field">
+            <label for="password">Password</label>
+            <div class="input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2" stroke-width="1.6"/><path d="M8 11V7a4 4 0 018 0v4" stroke-width="1.6" stroke-linecap="round"/></svg>
+                <input type="password" id="password" name="password" placeholder="Enter your master password" autocomplete="current-password" required>
+                <button type="button" class="toggle-pw" id="toggle-password" aria-label="Show password" title="Show password">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke-width="1.6"/></svg>
+                </button>
+            </div>
+        </div>
+        <div class="row-between">
+            <label class="checkbox"><input type="checkbox" id="remember-me">Remember session</label>
+        </div>
+        <div id="login-error" class="login-error" role="alert" hidden></div>
+        <button type="submit" class="btn-submit" id="login-submit" style="background:#dc2626">Enter Admin Console</button>
+    </form>
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'js/admin/login.js' %}" defer></script>
+{% endblock %}

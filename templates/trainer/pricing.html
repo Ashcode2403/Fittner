@@ -1,0 +1,63 @@
+{% extends "trainer_base.html" %}
+{% load static %}
+
+{% block title %}Services &amp; Pricing | Fittner Trainer{% endblock %}
+{% block page_heading %}Services &amp; Pricing{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/trainer/trainer_pricing.css' %}">
+
+<div class="ft-page">
+    <div id="loading-state" class="ft-state ft-state--loading" role="status" aria-live="polite">Loading services...</div>
+    <div id="error-state" class="ft-state ft-state--error" role="alert" hidden></div>
+
+    <div id="services-content" hidden>
+        <!-- Add new service form card -->
+        <section class="ft-card ft-card--accent" aria-labelledby="form-title">
+            <h3 id="form-title" class="ft-card__title">Add New Training Service</h3>
+            <form id="serviceForm">
+                <input type="hidden" id="service-id" value="">
+                <div class="ft-grid ft-grid--svc">
+                    <div class="ft-field">
+                        <label class="ft-label" for="svc-name">Service Name</label>
+                        <input type="text" id="svc-name" class="ft-input" placeholder="e.g. 1-on-1 Personal Training" required>
+                    </div>
+                    <div class="ft-field">
+                        <label class="ft-label" for="svc-price">Price ($)</label>
+                        <input type="number" id="svc-price" class="ft-input" step="0.01" min="0" placeholder="60.00" required>
+                    </div>
+                    <div class="ft-field">
+                        <label class="ft-label" for="svc-duration">Duration (mins)</label>
+                        <input type="number" id="svc-duration" class="ft-input" min="15" step="15" placeholder="60" required>
+                    </div>
+                </div>
+                <div class="ft-field ft-field--mb">
+                    <label class="ft-label" for="svc-desc">Description</label>
+                    <textarea id="svc-desc" class="ft-input" rows="2" placeholder="Brief outline of what clients get in this session..."></textarea>
+                </div>
+                <div class="ft-form-foot">
+                    <label class="ft-check">
+                        <input type="checkbox" id="svc-active" checked>
+                        <span>Active (available for client booking)</span>
+                    </label>
+                    <div class="ft-actions">
+                        <button type="button" id="btn-cancel-edit" class="ft-btn ft-btn--outline" hidden>Cancel</button>
+                        <button type="submit" id="btn-save-svc" class="ft-btn ft-btn--dark">Save Service</button>
+                    </div>
+                </div>
+            </form>
+        </section>
+
+        <!-- Existing services list -->
+        <h3 class="ft-section-title">Your Active Offerings</h3>
+        <div id="services-list" class="ft-list"></div>
+        <div id="services-empty" class="ft-empty" hidden>
+            No services created yet. Fill the form above to add your first training package.
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/trainer/pricing.js' %}"></script>
+{% endblock %}

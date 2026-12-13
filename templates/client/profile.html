@@ -1,0 +1,306 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}My Profile — Fittner{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/client_profile.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="fc-page">
+
+
+
+<div class="cover">
+  <img
+    id="profileCover"
+    src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=1200&q=80&auto=format&fit=crop"
+    alt="Cover"
+  >
+</div>
+
+<div class="profile-head">
+
+  <img
+    id="profileAvatar"
+    class="avatar-lg"
+    src="https://randomuser.me/api/portraits/women/44.jpg"
+    alt="Profile"
+  >
+
+  <div class="profile-info">
+
+    <h2 id="profileName">Loading...</h2>
+
+    <div class="sub">
+
+      <span>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path
+            d="M12 22s7-6.3 7-12a7 7 0 10-14 0c0 5.7 7 12 7 12z"
+            stroke-width="1.6"
+            stroke-linejoin="round"
+          />
+          <circle
+            cx="12"
+            cy="10"
+            r="2.5"
+            stroke-width="1.6"
+          />
+        </svg>
+
+        <span id="profileLocation">Location not added</span>
+      </span>
+
+      <span>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect
+            x="3"
+            y="5"
+            width="18"
+            height="16"
+            rx="2"
+            stroke-width="1.7"
+          />
+          <path
+            d="M3 9h18M8 3v4M16 3v4"
+            stroke-width="1.7"
+            stroke-linecap="round"
+          />
+        </svg>
+
+        <span id="profileMemberSince">Member since —</span>
+      </span>
+
+    </div>
+
+  </div>
+
+  <div class="profile-actions">
+    <a
+      href="#about-me"
+      class="btn btn-outline btn-sm"
+    >
+      Edit Profile
+    </a>
+  </div>
+
+</div>
+
+
+<div class="stat-strip-profile">
+
+  <div class="card mini-stat">
+    <div class="n" id="workoutsCompleted">0</div>
+    <div class="l">Workouts Completed</div>
+  </div>
+
+  <div class="card mini-stat">
+    <div class="n" id="dayStreak">0</div>
+    <div class="l">Day Streak</div>
+  </div>
+
+  <div class="card mini-stat">
+    <div class="n" id="trainersWorkedWith">0</div>
+    <div class="l">Trainers Worked With</div>
+  </div>
+
+</div>
+
+
+<div class="profile-grid">
+
+  <div>
+
+    <div class="card section-card" id="about-me">
+
+      <h3>About Me</h3>
+
+      <p id="profileBio">
+        Loading profile...
+      </p>
+
+    </div>
+
+
+    <div class="card section-card">
+
+      <h3>Fitness Goals</h3>
+
+      <div
+        class="goal-chip-row"
+        id="fitnessGoals"
+      >
+        <span class="goal-chip">
+          No goals added
+        </span>
+      </div>
+
+    </div>
+
+
+    <div class="card section-card">
+
+      <h3>Achievements</h3>
+
+      <div class="badge-grid">
+
+        <div class="achievement">
+          <div class="ic">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M12 2s-6 6-6 11a6 6 0 0012 0c0-2-1-3-1-3s-1 2-2 2c1-3-1-5-1-8-.5 2-3 4-3 7 0-4 1-6 1-9z"
+                stroke-width="1.5"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+
+          <div class="n">
+            <span id="achievementStreak">0</span>-Day Streak
+          </div>
+        </div>
+
+
+        <div class="achievement">
+
+          <div class="ic">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M8 21h8M12 17v4M7 4h10v4a5 5 0 01-10 0V4zM7 6H4a3 3 0 003 3M17 6h3a3 3 0 01-3 3"
+                stroke-width="1.6"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+
+          <div class="n">
+            <span id="achievementWorkouts">0</span> Workouts
+          </div>
+
+        </div>
+
+
+        <div class="achievement">
+
+          <div class="ic">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M12 21s-7.5-4.6-10-9.2C.5 8.4 2.3 5 6 5c2 0 3.4 1 6 3.5C14.6 6 16 5 18 5c3.7 0 5.5 3.4 4 6.8-2.5 4.6-10 9.2-10 9.2z"
+                stroke-width="1.6"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+
+          <div class="n">
+            Fitness Journey
+          </div>
+
+        </div>
+
+
+        <div class="achievement">
+
+          <div class="ic">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path
+                d="M20 6L9 17l-5-5"
+                stroke-width="2.2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </div>
+
+          <div class="n">
+            Fittner Member
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <div>
+
+    <div class="card section-card">
+
+      <h3>Currently Training With</h3>
+
+      <div
+        id="currentTrainers"
+        class="trainer-mini-row"
+      >
+        <div class="empty-note">
+          No active trainers yet.
+        </div>
+      </div>
+
+    </div>
+
+
+    <div class="card section-card">
+
+      <h3>Home Gym</h3>
+
+      <div id="homeGym">
+
+        <div class="empty-note">
+          No home gym added.
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+<section id="complete-profile" class="card section-card fc-complete">
+  <h2 class="fc-complete__title">Complete your profile</h2>
+  <p class="fc-complete__text">Add your location and fitness goal so trainers can understand what you are looking for.</p>
+  <form id="client-complete-profile-form">
+    <div class="fc-form-grid">
+      <label class="fc-field">Full name
+        <input id="complete-full-name" name="full_name" type="text" maxlength="300" autocomplete="name" class="fc-input">
+      </label>
+      <label class="fc-field">Username
+        <input id="complete-username" name="username" type="text" maxlength="150" autocomplete="username" class="fc-input">
+      </label>
+      <label class="fc-field">Location
+        <input id="complete-location" name="location" type="text" required maxlength="255" autocomplete="address-level2" class="fc-input">
+      </label>
+      <label class="fc-field">Fitness goal
+        <input id="complete-fitness-goal" name="fitness_goal" type="text" required maxlength="255" placeholder="Build strength, improve fitness..." class="fc-input">
+      </label>
+      <label class="fc-field">Gender <span class="fc-optional">(optional)</span>
+        <select id="complete-gender" name="gender" class="fc-input fc-select">
+          <option value="">Prefer not to say</option>
+          <option value="MALE">Male</option>
+          <option value="FEMALE">Female</option>
+          <option value="OTHER">Other</option>
+          <option value="PREFER_NOT_TO_SAY">Prefer not to say</option>
+        </select>
+      </label>
+    </div>
+    <label class="fc-field fc-field--wide">About you <span class="fc-optional">(optional)</span>
+      <textarea id="complete-bio" name="bio" rows="3" class="fc-input"></textarea>
+    </label>
+    <div id="complete-profile-status" role="status" class="fc-form-status" hidden></div>
+    <button type="submit" class="fc-btn fc-btn--dark fc-submit">Save profile</button>
+  </form>
+</section>
+
+</div>
+{% endblock %}
+
+
+{% block extra_js %}
+<script src="{% static 'js/client/profile.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,123 @@
+{% extends "admin_base.html" %}
+{% load static %}
+{% block title %}Audit Log | Fittner Admin{% endblock %}
+{% block page_heading %}Admin Audit Log{% endblock %}
+
+{% block content %}
+
+<div class="ap-section-header">
+  <div>
+    <div class="ap-section-title">Immutable Activity Log</div>
+    <div class="ap-section-sub">All admin actions are recorded here. Records cannot be edited or deleted.</div>
+  </div>
+</div>
+
+<div class="ap-filters">
+  <input type="text" id="filter-search" class="ap-filter-input" placeholder="Search by object, detail, or admin email…">
+  <select id="filter-action" class="ap-filter-select">
+    <option value="">All Actions</option>
+    <option value="USER_SUSPEND">User Suspend</option>
+    <option value="USER_UNSUSPEND">User Unsuspend</option>
+    <option value="USER_DEACTIVATE">User Deactivate</option>
+    <option value="USER_ACTIVATE">User Activate</option>
+    <option value="VERIFICATION_APPROVE">Verification Approve</option>
+    <option value="VERIFICATION_REJECT">Verification Reject</option>
+    <option value="VERIFICATION_REVOKE">Verification Revoke</option>
+    <option value="BOOKING_CANCEL">Booking Cancel</option>
+    <option value="MEMBERSHIP_PLAN_CREATE">Plan Create</option>
+    <option value="MEMBERSHIP_PLAN_EDIT">Plan Edit</option>
+    <option value="MEMBERSHIP_CANCEL">Membership Cancel</option>
+    <option value="TICKET_REPLY">Ticket Reply</option>
+    <option value="TICKET_CLOSE">Ticket Close</option>
+    <option value="SETTING_CHANGE">Setting Change</option>
+  </select>
+  <button class="ap-btn ap-btn--ghost" id="btn-filter">Filter</button>
+</div>
+
+<div class="ap-card ap-card--no-pad">
+  <div id="al-loading" class="ap-state"><div class="ap-spinner"></div>Loading audit log…</div>
+  <div id="al-empty"   class="ap-state" style="display:none">No audit records found.</div>
+  <div class="ap-table-wrap" id="al-table-wrap" style="display:none">
+    <table class="ap-table">
+      <thead><tr><th>ID</th><th>Action</th><th>Admin</th><th>Target</th><th>Object</th><th>Detail</th><th>IP</th><th>Timestamp</th></tr></thead>
+      <tbody id="al-tbody"></tbody>
+    </table>
+  </div>
+  <div class="ap-pagination" id="al-pagination" style="padding:16px 20px;display:none">
+    <span class="ap-pagination-info" id="al-page-info"></span>
+    <button class="ap-page-btn" id="al-prev">‹ Prev</button>
+    <span id="al-page-cur" style="font-size:13px;color:var(--admin-text-muted)"></span>
+    <button class="ap-page-btn" id="al-next">Next ›</button>
+  </div>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+const state = { page: 1, pageSize: 25, total: 0, totalPages: 1 };
+
+const ACTION_COLORS = {
+  USER_SUSPEND: 'red', USER_UNSUSPEND: 'green',
+  USER_DEACTIVATE: 'red', USER_ACTIVATE: 'green',
+  VERIFICATION_APPROVE: 'green', VERIFICATION_REJECT: 'red', VERIFICATION_REVOKE: 'yellow',
+  BOOKING_CANCEL: 'orange',
+  MEMBERSHIP_PLAN_CREATE: 'blue', MEMBERSHIP_PLAN_EDIT: 'cyan', MEMBERSHIP_CANCEL: 'red',
+  TICKET_REPLY: 'blue', TICKET_CLOSE: 'gray',
+  SETTING_CHANGE: 'yellow', OTHER: 'gray',
+};
+
+async function loadAudit() {
+  const search = document.getElementById('filter-search').value.trim();
+  const action = document.getElementById('filter-action').value;
+
+  let url = `/api/v1/admin/audit-log/?page=${state.page}&page_size=${state.pageSize}`;
+  if (search) url += '&search=' + encodeURIComponent(search);
+  if (action) url += '&action=' + action;
+
+  document.getElementById('al-loading').style.display = 'flex';
+  document.getElementById('al-table-wrap').style.display = 'none';
+  document.getElementById('al-empty').style.display = 'none';
+  document.getElementById('al-pagination').style.display = 'none';
+
+  const res = await AP.apiFetch(url);
+  if (!res) return;
+  const data = await res.json();
+  document.getElementById('al-loading').style.display = 'none';
+
+  if (!data.results || data.results.length === 0) {
+    document.getElementById('al-empty').style.display = 'flex';
+    return;
+  }
+
+  state.total = data.count; state.totalPages = data.total_pages;
+
+  document.getElementById('al-tbody').innerHTML = data.results.map(e => {
+    const color = ACTION_COLORS[e.action] || 'gray';
+    return `<tr>
+      <td class="muted">#${e.id}</td>
+      <td><span class="ap-badge ap-badge--${color}">${e.action.replace(/_/g,' ')}</span></td>
+      <td class="muted">${e.admin_email || '—'}</td>
+      <td class="muted">${e.target_user_email || '—'}</td>
+      <td style="max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.object_repr || '—'}</td>
+      <td class="muted" style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${e.detail || '—'}</td>
+      <td class="muted">${e.ip_address || '—'}</td>
+      <td class="muted">${AP.fmtDateTime(e.created_at)}</td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('al-table-wrap').style.display = 'block';
+  document.getElementById('al-pagination').style.display = 'flex';
+  document.getElementById('al-page-info').textContent = `${data.count} entries`;
+  document.getElementById('al-page-cur').textContent  = `Page ${state.page} of ${state.totalPages}`;
+  document.getElementById('al-prev').disabled = state.page <= 1;
+  document.getElementById('al-next').disabled = state.page >= state.totalPages;
+}
+
+document.getElementById('btn-filter').addEventListener('click', () => { state.page = 1; loadAudit(); });
+document.getElementById('filter-search').addEventListener('keydown', e => { if (e.key === 'Enter') { state.page = 1; loadAudit(); } });
+document.getElementById('al-prev').addEventListener('click', () => { if (state.page > 1) { state.page--; loadAudit(); } });
+document.getElementById('al-next').addEventListener('click', () => { if (state.page < state.totalPages) { state.page++; loadAudit(); } });
+
+loadAudit();
+</script>
+{% endblock %}

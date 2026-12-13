@@ -1,0 +1,65 @@
+{% extends 'gym_base.html' %}
+{% load static %}
+
+{% block title %}Gym Verification | Fittner{% endblock %}
+{% block page_heading %}Club License &amp; Verification{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/gym/gym_verification.css' %}">
+
+<div class="fg-page">
+    <div id="loading-state" class="fg-state fg-state--loading" role="status" aria-live="polite">Checking verification status...</div>
+    <div id="error-state" class="fg-state fg-state--error" role="alert" hidden></div>
+
+    <div id="verification-content" hidden>
+        <!-- Current Status Banner -->
+        <div id="status-card" class="fg-card fg-card--accent fg-status">
+            <div id="status-icon" aria-hidden="true">⏳</div>
+            <div class="fg-status__body">
+                <h3 id="status-title">Verification Status</h3>
+                <p id="status-desc">Loading status...</p>
+                <div id="admin-notes-box" hidden></div>
+            </div>
+        </div>
+
+        <!-- Fee Notice + Upload/Submit Request Form -->
+        <div id="upload-card" class="fg-card">
+            <!-- Application Fee Banner -->
+            <div class="fg-fee-notice">
+                <div class="fg-fee-notice__icon">💳</div>
+                <div class="fg-fee-notice__body">
+                    <p class="fg-fee-notice__title">Verification Application Fee</p>
+                    <p class="fg-fee-notice__amount">₹500</p>
+                    <p class="fg-fee-notice__desc">A one-time, non-refundable application fee is required to submit your facility documents for review. Your documents are uploaded first, then payment is processed.</p>
+                </div>
+            </div>
+
+            <h3 class="fg-card__title" style="margin-top:1.25rem;">Submit Facility Verification Document</h3>
+            <p class="fg-card__text">
+                Upload your commercial business license, fitness center registration, or tax certificate to earn a verified gym badge on the platform directory.
+            </p>
+
+            <form id="verifyForm">
+                <div class="fg-field fg-field--mb">
+                    <label class="fg-label" for="doc-name">Document Title / Type</label>
+                    <input type="text" id="doc-name" class="fg-input" placeholder="e.g. Commercial Fitness Center Operating License" required>
+                </div>
+
+                <div class="fg-field fg-field--mb">
+                    <label class="fg-label" for="doc-file">Document File (PDF, JPG, PNG &mdash; max 10MB)</label>
+                    <input type="file" id="doc-file" class="fg-input" accept=".pdf,image/*" required>
+                </div>
+
+                <button type="submit" id="btn-submit-verify" class="fg-btn fg-btn--primary fg-btn--block">
+                    Pay ₹500 &amp; Submit Verification
+                </button>
+                <p class="fg-fee-notice__terms">By clicking above you agree to the non-refundable ₹500 application fee. Your documents will be uploaded and payment will be processed.</p>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/gym/verification.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "admin_base.html" %}
+{% load static %}
+
+{% block title %}Gyms Directory | Fittner Admin{% endblock %}
+{% block page_heading %}Registered Gyms Directory{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/admin/gyms.css' %}">
+
+<div class="fd-page">
+
+    <div id="loading-state" class="fd-state fd-state--loading" role="status" aria-live="polite">Loading platform facilities...</div>
+    <div id="error-state" class="fd-state fd-state--error" role="alert" hidden></div>
+
+    <div id="gyms-content" class="fd-content" hidden>
+
+        <!-- Filter bar -->
+        <div class="fd-filters" role="search" aria-label="Filter facilities">
+            <div class="fd-field fd-field--grow">
+                <label class="fd-sr-only" for="gym-search">Search facilities</label>
+                <svg class="fd-field__icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+                <input type="text" id="gym-search" class="fd-input fd-input--search" placeholder="Search by gym name, city, or address...">
+            </div>
+            <div class="fd-field">
+                <label class="fd-sr-only" for="gym-filter-type">Filter by category</label>
+                <select id="gym-filter-type" class="fd-input fd-select">
+                    <option value="">All Categories</option>
+                    <option value="GYM">Gym</option>
+                    <option value="FITNESS_CENTER">Fitness Center</option>
+                    <option value="CROSSFIT">CrossFit</option>
+                    <option value="WOMEN_ONLY">Women Only</option>
+                    <option value="OTHER">Other</option>
+                </select>
+            </div>
+            <div class="fd-field">
+                <label class="fd-sr-only" for="gym-filter-verified">Filter by verification status</label>
+                <select id="gym-filter-verified" class="fd-input fd-select">
+                    <option value="">All Statuses</option>
+                    <option value="true">Verified Only</option>
+                    <option value="false">Unverified</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Gyms List Table -->
+        <div class="fd-card">
+            <div class="fd-table-scroll">
+                <table class="fd-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Facility Name</th>
+                            <th scope="col">Type</th>
+                            <th scope="col">Location</th>
+                            <th scope="col">Contact</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="gyms-table-body"></tbody>
+                </table>
+            </div>
+            <div id="empty-msg" class="fd-empty" hidden>No facilities match the search criteria.</div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/admin/gyms.js' %}"></script>
+{% endblock %}

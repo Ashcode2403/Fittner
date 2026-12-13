@@ -1,0 +1,30 @@
+{% extends "trainer_base.html" %}
+{% load static %}
+
+{% block title %}My Published Posts | Fittner Trainer{% endblock %}
+{% block page_heading %}My Posts &amp; Articles{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/trainer/trainer_my_posts.css' %}">
+
+<div class="ft-page">
+    <div id="loading-state" class="ft-state ft-state--loading" role="status" aria-live="polite">Loading your posts...</div>
+    <div id="error-state" class="ft-state ft-state--error" role="alert" hidden></div>
+
+    <div id="my-posts-content" hidden>
+        <div class="ft-posts-head">
+            <h3 class="ft-section-title">Posts Published by You</h3>
+            <a href="/trainer/feed/" class="ft-btn ft-btn--dark ft-btn--sm">+ New Post</a>
+        </div>
+
+        <div id="my-posts-list" class="ft-list"></div>
+        <div id="my-posts-empty" class="ft-empty" hidden>
+            You haven't posted anything to the community feed yet.
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/trainer/my_posts.js' %}"></script>
+{% endblock %}

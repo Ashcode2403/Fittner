@@ -1,0 +1,26 @@
+{% extends "gym_base.html" %}
+{% load static %}
+
+{% block title %}Facility Notifications | Fittner Gym{% endblock %}
+{% block page_heading %}Notifications{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/gym/gym_notifications.css' %}">
+
+<div class="fg-page">
+    <div id="loading-state" class="fg-state fg-state--loading" role="status" aria-live="polite">Loading notifications...</div>
+    <div id="error-state" class="fg-state fg-state--error" role="alert" hidden></div>
+
+    <div id="notif-content" hidden>
+        <div class="fg-toolbar">
+            <button id="mark-all-btn" type="button" class="fg-btn fg-btn--outline fg-btn--sm">Mark all as read</button>
+        </div>
+        <div id="notif-list" class="fg-list"></div>
+        <div id="empty-msg" class="fg-empty" hidden>No notifications.</div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/gym/notifications.js' %}"></script>
+{% endblock %}

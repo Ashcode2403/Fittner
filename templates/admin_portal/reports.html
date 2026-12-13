@@ -1,0 +1,38 @@
+{% extends "admin_base.html" %}
+{% load static %}
+
+{% block title %}Feed Moderation | Fittner Admin{% endblock %}
+{% block page_heading %}Community Feed Moderation{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/admin/reports.css' %}">
+
+<div class="fd-page">
+
+    <div id="loading-state" class="fd-state fd-state--loading" role="status" aria-live="polite">Loading community feed items...</div>
+    <div id="error-state" class="fd-state fd-state--error" role="alert" hidden></div>
+
+    <div id="moderation-content" class="fd-content" hidden>
+
+        <section class="fd-intro" aria-labelledby="fd-intro-title">
+            <span class="fd-icon-chip" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            </span>
+            <div>
+                <h2 id="fd-intro-title" class="fd-intro__title">Feed Content Moderation</h2>
+                <p class="fd-intro__text">
+                    Administrators can inspect published articles, user tips, and workouts. Delete posts that violate community guidelines or safety policies.
+                </p>
+            </div>
+        </section>
+
+        <div id="posts-moderation-list" class="fd-posts"></div>
+        <div id="empty-msg" class="fd-empty" hidden>No active feed posts found.</div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/admin/reports.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,252 @@
+{% extends "admin_base.html" %}
+{% load static %}
+
+{% block title %}Verification Management | Fittner Admin{% endblock %}
+{% block page_heading %}Verification Management{% endblock %}
+
+{% block content %}
+
+<div class="ap-section-header">
+  <div>
+    <div class="ap-section-title">Trainer & Gym Verification Requests</div>
+    <div class="ap-section-sub">Review documents, approve or reject applications. ₹500 application fee must be paid before review.</div>
+  </div>
+</div>
+
+<!-- Filters -->
+<div class="ap-filters">
+  <input type="text" id="filter-search" class="ap-filter-input" placeholder="Search by email or name…">
+  <select id="filter-type" class="ap-filter-select">
+    <option value="">All Types</option>
+    <option value="TRAINER">Trainer</option>
+    <option value="GYM">Gym</option>
+  </select>
+  <select id="filter-status" class="ap-filter-select">
+    <option value="">Paid & Pending</option>
+    <option value="PENDING">Pending</option>
+    <option value="APPROVED">Approved</option>
+    <option value="REJECTED">Rejected</option>
+  </select>
+  <button class="ap-btn ap-btn--ghost" id="btn-filter">
+    <svg viewBox="0 0 24 24"><path d="M3 6h18M6 12h12M9 18h6"/></svg>
+    Filter
+  </button>
+</div>
+
+<!-- Table -->
+<div class="ap-card ap-card--no-pad">
+  <div id="verif-loading" class="ap-state"><div class="ap-spinner"></div>Loading verification requests…</div>
+  <div id="verif-empty"   class="ap-state" style="display:none">No verification requests found.</div>
+  <div class="ap-table-wrap" id="verif-table-wrap" style="display:none">
+    <table class="ap-table">
+      <thead>
+        <tr>
+          <th>ID</th><th>Applicant</th><th>Type</th><th>Fee Paid</th>
+          <th>Status</th><th>Submitted</th><th>Reviewed</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="verif-tbody"></tbody>
+    </table>
+  </div>
+  <div class="ap-pagination" id="verif-pagination" style="padding:16px 20px;display:none">
+    <span class="ap-pagination-info" id="verif-page-info"></span>
+    <button class="ap-page-btn" id="verif-prev">‹ Prev</button>
+    <span id="verif-page-cur" style="font-size:13px;color:var(--admin-text-muted)"></span>
+    <button class="ap-page-btn" id="verif-next">Next ›</button>
+  </div>
+</div>
+
+<!-- Review Modal -->
+<div class="ap-modal-backdrop" id="review-modal" role="dialog" aria-modal="true">
+  <div class="ap-modal" style="max-width:560px">
+    <div class="ap-modal-title">
+      Review Application
+      <button class="ap-modal-close" onclick="closeModal('review-modal')">✕</button>
+    </div>
+    <div class="ap-modal-body" id="review-modal-body"></div>
+    <div class="ap-modal-actions" id="review-modal-actions"></div>
+  </div>
+</div>
+
+<!-- Action Modal (Approve/Reject/Revoke) -->
+<div class="ap-modal-backdrop" id="action-modal" role="dialog" aria-modal="true">
+  <div class="ap-modal" style="max-width:440px">
+    <div class="ap-modal-title">
+      <span id="action-modal-title">Action</span>
+      <button class="ap-modal-close" onclick="closeModal('action-modal')">✕</button>
+    </div>
+    <div class="ap-modal-body">
+      <input type="hidden" id="action-vr-id">
+      <input type="hidden" id="action-type">
+      <div class="ap-form-group" id="reason-group">
+        <label class="ap-form-label">Reason / Admin Notes</label>
+        <textarea id="action-reason" class="ap-form-textarea" rows="3" placeholder="Provide a reason…"></textarea>
+      </div>
+    </div>
+    <div class="ap-modal-actions">
+      <button class="ap-btn ap-btn--ghost" onclick="closeModal('action-modal')">Cancel</button>
+      <button class="ap-btn" id="action-submit-btn">Submit</button>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const state = { page: 1, pageSize: 20, total: 0, totalPages: 1 };
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+async function loadVerifications() {
+  const search = document.getElementById('filter-search').value.trim();
+  const vtype  = document.getElementById('filter-type').value;
+  const vstatus = document.getElementById('filter-status').value;
+
+  let url = `/api/v1/admin/verifications/?page=${state.page}&page_size=${state.pageSize}`;
+  if (search)  url += '&search=' + encodeURIComponent(search);
+  if (vtype)   url += '&type='   + vtype;
+  if (vstatus) url += '&status=' + vstatus;
+
+  document.getElementById('verif-loading').style.display = 'flex';
+  document.getElementById('verif-table-wrap').style.display = 'none';
+  document.getElementById('verif-empty').style.display = 'none';
+  document.getElementById('verif-pagination').style.display = 'none';
+
+  const res = await AP.apiFetch(url);
+  if (!res) return;
+  const data = await res.json();
+
+  document.getElementById('verif-loading').style.display = 'none';
+
+  if (!data.results || data.results.length === 0) {
+    document.getElementById('verif-empty').style.display = 'flex';
+    return;
+  }
+
+  state.total      = data.count;
+  state.totalPages = data.total_pages;
+
+  const tbody = document.getElementById('verif-tbody');
+  tbody.innerHTML = data.results.map(vr => {
+    const typeBadge = vr.verification_type === 'TRAINER'
+      ? '<span class="ap-badge ap-badge--green">Trainer</span>'
+      : '<span class="ap-badge ap-badge--cyan">Gym</span>';
+
+    return `<tr>
+      <td class="muted">#${vr.id}</td>
+      <td>
+        <div style="font-weight:500">${vr.user_name || vr.user_email}</div>
+        <div style="font-size:11px;color:var(--admin-text-muted)">${vr.user_email}</div>
+      </td>
+      <td>${typeBadge}</td>
+      <td>${vr.payment_fee_paid ? '<span class="ap-badge ap-badge--green">Paid</span>' : '<span class="ap-badge ap-badge--yellow">Unpaid</span>'}</td>
+      <td>${AP.statusBadge(vr.status)}</td>
+      <td class="muted">${AP.fmtDate(vr.created_at)}</td>
+      <td class="muted">${vr.reviewed_at ? AP.fmtDate(vr.reviewed_at) : '—'}</td>
+      <td>
+        <button class="ap-btn ap-btn--ghost ap-btn--sm" onclick="reviewVr(${vr.id})">Review</button>
+      </td>
+    </tr>`;
+  }).join('');
+
+  document.getElementById('verif-table-wrap').style.display = 'block';
+  document.getElementById('verif-pagination').style.display = 'flex';
+  document.getElementById('verif-page-info').textContent = `${data.count} requests`;
+  document.getElementById('verif-page-cur').textContent  = `Page ${state.page} of ${state.totalPages}`;
+  document.getElementById('verif-prev').disabled = state.page <= 1;
+  document.getElementById('verif-next').disabled = state.page >= state.totalPages;
+}
+
+async function reviewVr(vrId) {
+  const modal = document.getElementById('review-modal');
+  const body  = document.getElementById('review-modal-body');
+  const acts  = document.getElementById('review-modal-actions');
+  body.innerHTML = '<div class="ap-state"><div class="ap-spinner"></div></div>';
+  acts.innerHTML = '';
+  modal.classList.add('open');
+
+  // Get full list again to find the right record
+  const res = await AP.apiFetch(`/api/v1/admin/verifications/?page=1&page_size=200`);
+  if (!res) return;
+  const data = await res.json();
+  const vr = data.results.find(v => v.id === vrId);
+  if (!vr) { body.innerHTML = '<p style="color:red">Not found.</p>'; return; }
+
+  const docHtml = vr.document_url
+    ? `<a href="${vr.document_url}" target="_blank" class="ap-btn ap-btn--ghost ap-btn--sm" style="margin-top:4px">📄 View Document ↗</a>`
+    : '<span style="color:var(--admin-text-muted);font-size:13px">No document attached.</span>';
+
+  body.innerHTML = `
+    <div class="ap-user-detail-grid" style="margin-bottom:16px">
+      <div class="ap-detail-row"><span class="ap-detail-key">Applicant</span><span class="ap-detail-val">${vr.user_name || '—'}</span></div>
+      <div class="ap-detail-row"><span class="ap-detail-key">Email</span><span class="ap-detail-val">${vr.user_email}</span></div>
+      <div class="ap-detail-row"><span class="ap-detail-key">Type</span><span class="ap-detail-val">${vr.verification_type}</span></div>
+      <div class="ap-detail-row"><span class="ap-detail-key">Status</span><span class="ap-detail-val">${AP.statusBadge(vr.status)}</span></div>
+      <div class="ap-detail-row"><span class="ap-detail-key">Fee Paid</span><span class="ap-detail-val">${vr.payment_fee_paid ? '✓ Yes (₹500)' : '✗ Not paid'}</span></div>
+      <div class="ap-detail-row"><span class="ap-detail-key">Submitted</span><span class="ap-detail-val">${AP.fmtDateTime(vr.created_at)}</span></div>
+    </div>
+    <div class="ap-detail-row" style="margin-bottom:14px">
+      <span class="ap-detail-key">Document</span>
+      <div style="margin-top:6px">${docHtml}</div>
+    </div>
+    ${vr.admin_notes ? `<div class="ap-detail-row"><span class="ap-detail-key">Admin Notes</span><span class="ap-detail-val" style="color:var(--admin-text-muted)">${vr.admin_notes}</span></div>` : ''}
+  `;
+
+  let actionHtml = `<button class="ap-btn ap-btn--ghost" onclick="closeModal('review-modal')">Close</button>`;
+  if (vr.status === 'PENDING') {
+    actionHtml += `<button class="ap-btn ap-btn--danger" onclick="openAction(${vr.id},'REJECT')">✕ Reject</button>`;
+    actionHtml += `<button class="ap-btn ap-btn--success" onclick="openAction(${vr.id},'APPROVE')">✓ Approve</button>`;
+  } else if (vr.status === 'APPROVED') {
+    actionHtml += `<button class="ap-btn ap-btn--warning" onclick="openAction(${vr.id},'REVOKE')">⊘ Revoke Verification</button>`;
+  }
+  acts.innerHTML = actionHtml;
+}
+
+function openAction(vrId, actionType) {
+  closeModal('review-modal');
+  document.getElementById('action-vr-id').value = vrId;
+  document.getElementById('action-type').value = actionType;
+  document.getElementById('action-reason').value = '';
+  const titleMap = { APPROVE: 'Approve Verification', REJECT: 'Reject Verification', REVOKE: 'Revoke Verification' };
+  const colorMap = { APPROVE: 'ap-btn--success', REJECT: 'ap-btn--danger', REVOKE: 'ap-btn--warning' };
+  document.getElementById('action-modal-title').textContent = titleMap[actionType];
+  document.getElementById('reason-group').style.display = actionType === 'APPROVE' ? 'none' : 'block';
+  const submitBtn = document.getElementById('action-submit-btn');
+  submitBtn.className = 'ap-btn ' + colorMap[actionType];
+  submitBtn.textContent = titleMap[actionType];
+  document.getElementById('action-modal').classList.add('open');
+}
+
+document.getElementById('action-submit-btn').addEventListener('click', async () => {
+  const vrId  = document.getElementById('action-vr-id').value;
+  const action = document.getElementById('action-type').value;
+  const reason = document.getElementById('action-reason').value.trim();
+
+  const res = await AP.apiFetch(`/api/v1/admin/verifications/${vrId}/action/`, {
+    method: 'POST',
+    body: JSON.stringify({ action, reason }),
+  });
+  if (!res) return;
+  const data = await res.json();
+  if (res.ok) {
+    AP.toast(`Verification ${action.toLowerCase()}d. User notified.`, 'success');
+    closeModal('action-modal');
+    loadVerifications();
+  } else {
+    AP.toast(data.detail || 'Action failed.', 'error');
+  }
+});
+
+document.getElementById('btn-filter').addEventListener('click', () => { state.page = 1; loadVerifications(); });
+document.getElementById('filter-search').addEventListener('keydown', e => { if (e.key === 'Enter') { state.page = 1; loadVerifications(); } });
+document.getElementById('verif-prev').addEventListener('click', () => { if (state.page > 1) { state.page--; loadVerifications(); } });
+document.getElementById('verif-next').addEventListener('click', () => { if (state.page < state.totalPages) { state.page++; loadVerifications(); } });
+document.getElementById('review-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal('review-modal'); });
+document.getElementById('action-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal('action-modal'); });
+
+loadVerifications();
+</script>
+{% endblock %}

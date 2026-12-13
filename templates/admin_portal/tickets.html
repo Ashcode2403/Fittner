@@ -1,0 +1,220 @@
+{% extends "admin_base.html" %}
+{% load static %}
+{% block title %}Support Tickets | Fittner Admin{% endblock %}
+{% block page_heading %}Support Tickets{% endblock %}
+
+{% block content %}
+
+<div class="ap-section-header">
+  <div>
+    <div class="ap-section-title">Support & Complaints</div>
+    <div class="ap-section-sub">Manage tickets submitted by clients, trainers, and gyms.</div>
+  </div>
+</div>
+
+<div class="ap-filters">
+  <input type="text" id="filter-search" class="ap-filter-input" placeholder="Search by subject or email…">
+  <select id="filter-status" class="ap-filter-select">
+    <option value="">All Statuses</option>
+    <option value="OPEN">Open</option>
+    <option value="IN_PROGRESS">In Progress</option>
+    <option value="RESOLVED">Resolved</option>
+    <option value="CLOSED">Closed</option>
+  </select>
+  <select id="filter-category" class="ap-filter-select">
+    <option value="">All Categories</option>
+    <option value="BILLING">Billing</option>
+    <option value="BOOKING">Booking</option>
+    <option value="ACCOUNT">Account</option>
+    <option value="VERIFICATION">Verification</option>
+    <option value="TECHNICAL">Technical</option>
+    <option value="OTHER">Other</option>
+  </select>
+  <select id="filter-priority" class="ap-filter-select">
+    <option value="">All Priorities</option>
+    <option value="URGENT">Urgent</option>
+    <option value="HIGH">High</option>
+    <option value="MEDIUM">Medium</option>
+    <option value="LOW">Low</option>
+  </select>
+  <button class="ap-btn ap-btn--ghost" id="btn-filter">Filter</button>
+</div>
+
+<div class="ap-card ap-card--no-pad">
+  <div id="tk-loading" class="ap-state"><div class="ap-spinner"></div>Loading tickets…</div>
+  <div id="tk-empty"   class="ap-state" style="display:none">No tickets found.</div>
+  <div class="ap-table-wrap" id="tk-table-wrap" style="display:none">
+    <table class="ap-table">
+      <thead><tr><th>ID</th><th>Submitter</th><th>Subject</th><th>Category</th><th>Priority</th><th>Status</th><th>Submitted</th><th>Actions</th></tr></thead>
+      <tbody id="tk-tbody"></tbody>
+    </table>
+  </div>
+  <div class="ap-pagination" id="tk-pagination" style="padding:16px 20px;display:none">
+    <span class="ap-pagination-info" id="tk-page-info"></span>
+    <button class="ap-page-btn" id="tk-prev">‹ Prev</button>
+    <span id="tk-page-cur" style="font-size:13px;color:var(--admin-text-muted)"></span>
+    <button class="ap-page-btn" id="tk-next">Next ›</button>
+  </div>
+</div>
+
+<!-- Reply Modal -->
+<div class="ap-modal-backdrop" id="reply-modal" role="dialog" aria-modal="true">
+  <div class="ap-modal" style="max-width:580px">
+    <div class="ap-modal-title">
+      Ticket Details & Reply
+      <button class="ap-modal-close" onclick="closeModal('reply-modal')">✕</button>
+    </div>
+    <div class="ap-modal-body" id="reply-modal-body"></div>
+    <div class="ap-modal-actions" id="reply-modal-actions"></div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+const state = { page: 1, pageSize: 20, total: 0, totalPages: 1 };
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+async function loadTickets() {
+  const search   = document.getElementById('filter-search').value.trim();
+  const tstatus  = document.getElementById('filter-status').value;
+  const category = document.getElementById('filter-category').value;
+  const priority = document.getElementById('filter-priority').value;
+
+  let url = `/api/v1/admin/tickets/?page=${state.page}&page_size=${state.pageSize}`;
+  if (search)   url += '&search='   + encodeURIComponent(search);
+  if (tstatus)  url += '&status='   + tstatus;
+  if (category) url += '&category=' + category;
+  if (priority) url += '&priority=' + priority;
+
+  document.getElementById('tk-loading').style.display = 'flex';
+  document.getElementById('tk-table-wrap').style.display = 'none';
+  document.getElementById('tk-empty').style.display = 'none';
+  document.getElementById('tk-pagination').style.display = 'none';
+
+  const res = await AP.apiFetch(url);
+  if (!res) return;
+  const data = await res.json();
+  document.getElementById('tk-loading').style.display = 'none';
+
+  if (!data.results || data.results.length === 0) {
+    document.getElementById('tk-empty').style.display = 'flex';
+    return;
+  }
+
+  state.total = data.count; state.totalPages = data.total_pages;
+
+  document.getElementById('tk-tbody').innerHTML = data.results.map(t => `
+    <tr>
+      <td class="muted">#${t.id}</td>
+      <td>
+        <div style="font-weight:500">${t.submitter_name || t.submitter_email}</div>
+        <div style="font-size:11px;color:var(--admin-text-muted)">${t.submitter_email} · ${AP.roleBadge(t.submitter_role)}</div>
+      </td>
+      <td style="max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${t.subject}</td>
+      <td>${AP.statusBadge(t.category)}</td>
+      <td>${AP.statusBadge(t.priority)}</td>
+      <td>${AP.statusBadge(t.status)}</td>
+      <td class="muted">${AP.fmtDate(t.created_at)}</td>
+      <td><button class="ap-btn ap-btn--ghost ap-btn--sm" onclick="openTicket(${t.id})">Reply</button></td>
+    </tr>
+  `).join('');
+
+  document.getElementById('tk-table-wrap').style.display = 'block';
+  document.getElementById('tk-pagination').style.display = 'flex';
+  document.getElementById('tk-page-info').textContent = `${data.count} tickets`;
+  document.getElementById('tk-page-cur').textContent  = `Page ${state.page} of ${state.totalPages}`;
+  document.getElementById('tk-prev').disabled = state.page <= 1;
+  document.getElementById('tk-next').disabled = state.page >= state.totalPages;
+}
+
+async function openTicket(tid) {
+  const modal = document.getElementById('reply-modal');
+  const body  = document.getElementById('reply-modal-body');
+  const acts  = document.getElementById('reply-modal-actions');
+  body.innerHTML = '<div class="ap-state"><div class="ap-spinner"></div></div>';
+  acts.innerHTML = '';
+  modal.classList.add('open');
+
+  const res = await AP.apiFetch(`/api/v1/admin/tickets/?page=1&page_size=200`);
+  if (!res) return;
+  const data = await res.json();
+  const t = data.results.find(x => x.id === tid);
+  if (!t) { body.innerHTML = '<p>Not found.</p>'; return; }
+
+  body.innerHTML = `
+    <div style="background:var(--admin-surface-2);border-radius:8px;padding:14px 16px;margin-bottom:16px">
+      <div style="font-size:15px;font-weight:600;color:var(--admin-text);margin-bottom:8px">${t.subject}</div>
+      <div style="font-size:13px;color:var(--admin-text-muted);line-height:1.7">${t.description}</div>
+      <div style="font-size:11px;color:var(--admin-text-dim);margin-top:10px">
+        From: ${t.submitter_name || t.submitter_email} (${t.submitter_role}) · ${AP.fmtDateTime(t.created_at)}
+      </div>
+    </div>
+    ${t.admin_reply ? `
+      <div style="background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.2);border-radius:8px;padding:14px 16px;margin-bottom:16px">
+        <div style="font-size:11px;font-weight:600;color:var(--admin-primary);margin-bottom:6px">PREVIOUS ADMIN REPLY</div>
+        <div style="font-size:13px;color:var(--admin-text);line-height:1.7">${t.admin_reply}</div>
+      </div>` : ''}
+    <div class="ap-form-group">
+      <label class="ap-form-label">Reply *</label>
+      <textarea id="reply-text-${t.id}" class="ap-form-textarea" rows="4" placeholder="Write your response…"></textarea>
+    </div>
+    <div class="ap-form-group">
+      <label class="ap-form-label">Update Status</label>
+      <select id="reply-status-${t.id}" class="ap-form-select">
+        <option value="IN_PROGRESS" ${t.status === 'IN_PROGRESS' ? 'selected' : ''}>In Progress</option>
+        <option value="RESOLVED" ${t.status === 'RESOLVED' ? 'selected' : ''}>Resolved</option>
+        <option value="CLOSED" ${t.status === 'CLOSED' ? 'selected' : ''}>Closed</option>
+        <option value="OPEN" ${t.status === 'OPEN' ? 'selected' : ''}>Keep Open</option>
+      </select>
+    </div>
+  `;
+
+  acts.innerHTML = `
+    <button class="ap-btn ap-btn--ghost" onclick="closeModal('reply-modal')">Cancel</button>
+    <button class="ap-btn ap-btn--danger" onclick="closeTicket(${t.id})">Close Ticket</button>
+    <button class="ap-btn ap-btn--primary" onclick="sendReply(${t.id})">Send Reply</button>
+  `;
+}
+
+async function sendReply(tid) {
+  const reply  = document.getElementById(`reply-text-${tid}`).value.trim();
+  const status = document.getElementById(`reply-status-${tid}`).value;
+  if (!reply) { AP.toast('Reply text is required.', 'warning'); return; }
+
+  const res = await AP.apiFetch(`/api/v1/admin/tickets/${tid}/reply/`, {
+    method: 'POST', body: JSON.stringify({ reply, status }),
+  });
+  if (res && res.ok) {
+    AP.toast('Reply sent. User notified by email.', 'success');
+    closeModal('reply-modal');
+    loadTickets();
+  } else {
+    const d = await res?.json();
+    AP.toast(d?.detail || 'Failed.', 'error');
+  }
+}
+
+async function closeTicket(tid) {
+  AP.confirm('Close this ticket?', async () => {
+    const res = await AP.apiFetch(`/api/v1/admin/tickets/${tid}/close/`, { method: 'POST' });
+    if (res && res.ok) {
+      AP.toast('Ticket closed.', 'success');
+      closeModal('reply-modal');
+      loadTickets();
+    } else {
+      AP.toast('Failed to close.', 'error');
+    }
+  });
+}
+
+document.getElementById('btn-filter').addEventListener('click', () => { state.page = 1; loadTickets(); });
+document.getElementById('filter-search').addEventListener('keydown', e => { if (e.key === 'Enter') { state.page = 1; loadTickets(); } });
+document.getElementById('tk-prev').addEventListener('click', () => { if (state.page > 1) { state.page--; loadTickets(); } });
+document.getElementById('tk-next').addEventListener('click', () => { if (state.page < state.totalPages) { state.page++; loadTickets(); } });
+document.getElementById('reply-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal('reply-modal'); });
+
+loadTickets();
+</script>
+{% endblock %}

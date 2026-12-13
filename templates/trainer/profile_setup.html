@@ -1,0 +1,141 @@
+{% extends "trainer_base.html" %}
+{% load static %}
+
+{% block title %}Profile Setup | Fittner Trainer{% endblock %}
+{% block page_heading %}Complete Your Trainer Profile{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/trainer/trainer_profile_setup.css' %}">
+
+<div class="ft-page">
+    <!-- Step progress indicator -->
+    <div class="ft-steps" aria-label="Profile setup progress">
+        <div class="setup-step-indicator" id="step-ind-1">
+            <div class="circle">1</div>
+            <span>Basic Info</span>
+        </div>
+        <div class="setup-step-indicator" id="step-ind-2">
+            <div class="circle">2</div>
+            <span>Education</span>
+        </div>
+        <div class="setup-step-indicator" id="step-ind-3">
+            <div class="circle">3</div>
+            <span>Experience</span>
+        </div>
+        <div class="setup-step-indicator" id="step-ind-4">
+            <div class="circle">4</div>
+            <span>Specialties</span>
+        </div>
+    </div>
+
+    <!-- Step 1: Basic Info -->
+    <div id="step-1" class="setup-card ft-card ft-card--accent">
+        <h3 class="ft-card__title">Step 1: Basic Coach Information</h3>
+        <p class="ft-card__text">Tell us where you are based and your primary rates.</p>
+        <div class="ft-field ft-field--mb">
+            <label class="ft-label" for="setup-bio">Bio</label>
+            <textarea id="setup-bio" class="ft-input" rows="3" placeholder="Tell clients what you specialize in..."></textarea>
+        </div>
+        <div class="ft-grid ft-grid--2">
+            <div class="ft-field">
+                <label class="ft-label" for="setup-location">Location</label>
+                <input type="text" id="setup-location" class="ft-input" placeholder="City or area">
+            </div>
+            <div class="ft-field">
+                <label class="ft-label" for="setup-fee">Consultation Fee ($)</label>
+                <input type="number" id="setup-fee" class="ft-input" placeholder="50.00">
+            </div>
+        </div>
+        <div class="ft-field ft-field--mb">
+            <label class="ft-label" for="setup-exp-years">Years of Experience</label>
+            <input type="number" id="setup-exp-years" class="ft-input" placeholder="3">
+        </div>
+        <div id="profile-setup-error" class="ft-inline-error" role="alert" hidden></div>
+        <div class="ft-step-nav ft-step-nav--end">
+            <button type="button" id="btn-next-1" class="ft-btn ft-btn--dark">Save &amp; Next &rarr;</button>
+        </div>
+    </div>
+
+    <!-- Step 2: Education -->
+    <div id="step-2" class="setup-card ft-card ft-card--accent" hidden>
+        <h3 class="ft-card__title">Step 2: Education &amp; Credentials</h3>
+        <p class="ft-card__text">Add your fitness degrees or relevant academic qualifications.</p>
+        <div class="ft-grid ft-grid--2">
+            <div class="ft-field">
+                <label class="ft-label" for="edu-inst">Institution</label>
+                <input type="text" id="edu-inst" class="ft-input" placeholder="University or Institute">
+            </div>
+            <div class="ft-field">
+                <label class="ft-label" for="edu-qual">Qualification</label>
+                <input type="text" id="edu-qual" class="ft-input" placeholder="B.Sc. Sports Science / Diploma">
+            </div>
+        </div>
+        <div class="ft-grid ft-grid--2">
+            <div class="ft-field">
+                <label class="ft-label" for="edu-start">Start Year</label>
+                <input type="number" id="edu-start" class="ft-input" placeholder="2018">
+            </div>
+            <div class="ft-field">
+                <label class="ft-label" for="edu-end">End Year</label>
+                <input type="number" id="edu-end" class="ft-input" placeholder="2022">
+            </div>
+        </div>
+        <div class="ft-step-nav">
+            <button type="button" id="btn-back-2" class="ft-btn ft-btn--outline">&larr; Back</button>
+            <button type="button" id="btn-next-2" class="ft-btn ft-btn--dark">Save &amp; Next &rarr;</button>
+        </div>
+    </div>
+
+    <!-- Step 3: Experience -->
+    <div id="step-3" class="setup-card ft-card ft-card--accent" hidden>
+        <h3 class="ft-card__title">Step 3: Work Experience</h3>
+        <p class="ft-card__text">List previous fitness centers or personal coaching roles.</p>
+        <div class="ft-grid ft-grid--2">
+            <div class="ft-field">
+                <label class="ft-label" for="exp-org">Organization / Gym</label>
+                <input type="text" id="exp-org" class="ft-input" placeholder="Gold's Gym / Freelance">
+            </div>
+            <div class="ft-field">
+                <label class="ft-label" for="exp-pos">Position / Title</label>
+                <input type="text" id="exp-pos" class="ft-input" placeholder="Senior Strength Coach">
+            </div>
+        </div>
+        <div class="ft-grid ft-grid--2">
+            <div class="ft-field">
+                <label class="ft-label" for="exp-start">Start Date</label>
+                <input type="date" id="exp-start" class="ft-input">
+            </div>
+            <div class="ft-field">
+                <label class="ft-label" for="exp-end">End Date</label>
+                <input type="date" id="exp-end" class="ft-input">
+            </div>
+        </div>
+        <div class="ft-step-nav">
+            <button type="button" id="btn-back-3" class="ft-btn ft-btn--outline">&larr; Back</button>
+            <button type="button" id="btn-next-3" class="ft-btn ft-btn--dark">Save &amp; Next &rarr;</button>
+        </div>
+    </div>
+
+    <!-- Step 4: Specializations -->
+    <div id="step-4" class="setup-card ft-card ft-card--accent" hidden>
+        <h3 class="ft-card__title">Step 4: Specializations</h3>
+        <p class="ft-card__text">What are your focus areas?</p>
+        <div class="ft-field ft-field--mb">
+            <label class="ft-label" for="spec-name">Specialty Name</label>
+            <input type="text" id="spec-name" class="ft-input" placeholder="e.g. Weight Loss, Hypertrophy, Rehab">
+        </div>
+        <div class="ft-field ft-field--mb">
+            <label class="ft-label" for="spec-desc">Description <span class="ft-optional">(optional)</span></label>
+            <textarea id="spec-desc" class="ft-input" rows="2" placeholder="Brief details about how you coach this..."></textarea>
+        </div>
+        <div class="ft-step-nav">
+            <button type="button" id="btn-back-4" class="ft-btn ft-btn--outline">&larr; Back</button>
+            <button type="button" id="btn-finish" class="ft-btn ft-btn--success">Finish &amp; Go to Dashboard &rarr;</button>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/trainer/profile_setup.js' %}"></script>
+{% endblock %}

@@ -1,0 +1,103 @@
+{% extends "authbase.html" %}
+{% load static %}
+
+{% block title %}Admin Registration — Fittner{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/register.css' %}">
+{% endblock %}
+
+{% block auth_panel %}
+    <img class="panel-photo" src="https://images.unsplash.com/photo-1517838277536-f5f99be501cd?w=1400&q=85&auto=format&fit=crop" alt="Admin console">
+    <div class="panel-top">
+        <a href="/" class="logo" aria-label="Fittner home"><span class="logo-mark" style="background:#dc2626">F</span><span>FITTNER</span></a>
+        <span class="role-badge" style="background:#dc2626;color:#fff"><span class="chip" style="background:#fff"></span> Administrator Setup</span>
+    </div>
+    <div class="panel-bottom">
+        <h2>Fittner Staff &amp; Administration.</h2>
+        <p>Set up staff credentials to oversee verification requests, monitor platform directory, and manage platform safety.</p>
+        <div class="stat-row">
+            <div><div class="n">99.9%</div><div class="l">Uptime</div></div>
+            <div><div class="n">24/7</div><div class="l">Governance</div></div>
+            <div><div class="n">Secure</div><div class="l">DRF JWT</div></div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block content %}
+    <a href="/" class="logo mobile-logo" aria-label="Fittner home"><span class="logo-mark">F</span><span>FITTNER</span></a>
+    <div class="register-form-wrap">
+        <div class="role-switch">
+            <a href="/trainer/register/">Trainer</a>
+            <a href="/client/register/">Client</a>
+            <a href="/gym/register/">Gym</a>
+            <a href="/admin-portal/register/" class="active">Admin</a>
+        </div>
+
+        <div class="form-head">
+            <span class="eyebrow" style="color:#dc2626"><span class="chip" style="background:#dc2626"></span>Staff Enrollment</span>
+            <h1>Create Admin Account</h1>
+            <p>Already an administrator? <a href="/admin-portal/login/">Log in</a></p>
+        </div>
+
+        <form id="registerForm" novalidate>
+            <div class="field">
+                <label for="email">Admin Email Address</label>
+                <div class="input-wrap">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M4 4h16v16H4V4z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 6l8 7 8-7" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                    <input type="email" id="email" name="email" placeholder="admin@fittner.com" autocomplete="email" required>
+                </div>
+            </div>
+
+            <div class="field">
+                <label for="phone">Contact Phone</label>
+                <div class="input-wrap">
+                    <svg viewBox="0 0 24 24" fill="none"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                    <input type="tel" id="phone" name="phone" placeholder="+91 9876543210" autocomplete="tel" required>
+                </div>
+            </div>
+
+            <div class="field-row">
+                <div class="field">
+                    <label for="password">Password</label>
+                    <div class="input-wrap">
+                        <svg viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke-width="1.6"/><path d="M8 11V7a4 4 0 018 0v4" stroke-width="1.6" stroke-linecap="round"/></svg>
+                        <input type="password" id="password" name="password" placeholder="Create admin password" autocomplete="new-password" required>
+                        <button type="button" class="toggle-pw" data-target="password" aria-label="Show password">
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke-width="1.6"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="password_confirm">Confirm Password</label>
+                    <div class="input-wrap">
+                        <svg viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="9" rx="2" stroke-width="1.6"/><path d="M8 11V7a4 4 0 018 0v4" stroke-width="1.6" stroke-linecap="round"/></svg>
+                        <input type="password" id="password_confirm" name="password_confirm" placeholder="Re-enter password" autocomplete="new-password" required>
+                        <button type="button" class="toggle-pw" data-target="password_confirm" aria-label="Show password">
+                            <svg viewBox="0 0 24 24" fill="none"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3" stroke-width="1.6"/></svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="terms-row">
+                <label class="checkbox">
+                    <input type="checkbox" id="terms" required>
+                    <span>I understand platform administrative responsibilities and policies.</span>
+                </label>
+            </div>
+
+            <div id="registerError" class="form-error" role="alert" style="display:none"></div>
+            <div id="registerSuccess" class="form-success" role="status" style="display:none"></div>
+
+            <button type="submit" class="btn-submit" id="registerButton" style="background:#dc2626">
+                <span id="registerButtonText">Create Admin Account</span>
+            </button>
+        </form>
+    </div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/admin/register.js' %}"></script>
+{% endblock %}

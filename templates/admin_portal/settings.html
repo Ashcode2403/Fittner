@@ -1,0 +1,158 @@
+{% extends "admin_base.html" %}
+{% load static %}
+{% block title %}Platform Settings | Fittner Admin{% endblock %}
+{% block page_heading %}Platform Settings{% endblock %}
+
+{% block content %}
+
+<div class="ap-section-header">
+  <div>
+    <div class="ap-section-title">Configurable Platform Settings</div>
+    <div class="ap-section-sub">Changes are server-side and take effect immediately. All edits are logged in the Audit Log.</div>
+  </div>
+  <div class="ap-section-actions">
+    <button class="ap-btn ap-btn--primary" id="btn-new-setting">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New Setting
+    </button>
+  </div>
+</div>
+
+<div id="settings-loading" class="ap-state"><div class="ap-spinner"></div>Loading settings…</div>
+<div id="settings-grid" style="display:grid;gap:12px"></div>
+
+<!-- Edit Modal -->
+<div class="ap-modal-backdrop" id="setting-modal" role="dialog" aria-modal="true">
+  <div class="ap-modal" style="max-width:460px">
+    <div class="ap-modal-title">
+      <span id="setting-modal-title">Edit Setting</span>
+      <button class="ap-modal-close" onclick="closeModal('setting-modal')">✕</button>
+    </div>
+    <div class="ap-modal-body">
+      <input type="hidden" id="setting-id">
+      <div class="ap-form-group" id="setting-key-group">
+        <label class="ap-form-label">Key *</label>
+        <input type="text" id="setting-key" class="ap-form-input" placeholder="SETTING_KEY_NAME">
+      </div>
+      <div class="ap-form-group">
+        <label class="ap-form-label">Value *</label>
+        <input type="text" id="setting-value" class="ap-form-input" placeholder="Setting value">
+      </div>
+      <div class="ap-form-group">
+        <label class="ap-form-label">Description</label>
+        <input type="text" id="setting-desc" class="ap-form-input" placeholder="Human-readable description">
+      </div>
+      <div class="ap-form-group">
+        <label class="ap-form-label" style="display:flex;align-items:center;gap:8px;cursor:pointer">
+          <input type="checkbox" id="setting-public" style="width:16px;height:16px"> Public (exposed to frontend via API)
+        </label>
+      </div>
+    </div>
+    <div class="ap-modal-actions">
+      <button class="ap-btn ap-btn--ghost" onclick="closeModal('setting-modal')">Cancel</button>
+      <button class="ap-btn ap-btn--primary" id="setting-save-btn">Save</button>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+{% block extra_js %}
+<script>
+let allSettings = [];
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+async function loadSettings() {
+  const res = await AP.apiFetch('/api/v1/admin/settings/');
+  if (!res) return;
+  const data = await res.json();
+  document.getElementById('settings-loading').style.display = 'none';
+  allSettings = data.results || [];
+  renderSettings();
+}
+
+function renderSettings() {
+  const grid = document.getElementById('settings-grid');
+  if (!allSettings.length) { grid.innerHTML = '<div class="ap-state">No settings found.</div>'; return; }
+
+  grid.innerHTML = allSettings.map(s => `
+    <div class="ap-card" style="display:flex;align-items:center;gap:16px;margin-bottom:0;flex-wrap:wrap">
+      <div style="flex:1;min-width:200px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+          <code style="font-size:13px;font-weight:700;color:var(--admin-primary);background:rgba(99,102,241,0.1);padding:2px 8px;border-radius:4px">${s.key}</code>
+          ${s.is_public ? '<span class="ap-badge ap-badge--cyan">Public</span>' : ''}
+        </div>
+        <div style="font-size:12px;color:var(--admin-text-muted)">${s.description || '—'}</div>
+      </div>
+      <div style="font-size:15px;font-weight:600;color:var(--admin-text);min-width:80px;text-align:center;background:var(--admin-surface-2);padding:8px 14px;border-radius:8px;border:1px solid var(--admin-border)">
+        ${s.value}
+      </div>
+      <div style="font-size:11px;color:var(--admin-text-dim);white-space:nowrap">
+        Updated ${AP.fmtDate(s.updated_at)}
+      </div>
+      <button class="ap-btn ap-btn--ghost ap-btn--sm" onclick="editSetting(${s.id})">Edit</button>
+    </div>
+  `).join('');
+}
+
+function openNew() {
+  document.getElementById('setting-id').value = '';
+  document.getElementById('setting-key').value = '';
+  document.getElementById('setting-value').value = '';
+  document.getElementById('setting-desc').value = '';
+  document.getElementById('setting-public').checked = false;
+  document.getElementById('setting-key-group').style.display = 'block';
+  document.getElementById('setting-key').removeAttribute('readonly');
+  document.getElementById('setting-modal-title').textContent = 'New Setting';
+  document.getElementById('setting-modal').classList.add('open');
+}
+
+function editSetting(id) {
+  const s = allSettings.find(x => x.id === id);
+  if (!s) return;
+  document.getElementById('setting-id').value = id;
+  document.getElementById('setting-key').value = s.key;
+  document.getElementById('setting-value').value = s.value;
+  document.getElementById('setting-desc').value = s.description || '';
+  document.getElementById('setting-public').checked = s.is_public;
+  document.getElementById('setting-key-group').style.display = 'block';
+  document.getElementById('setting-key').setAttribute('readonly', true);
+  document.getElementById('setting-modal-title').textContent = 'Edit Setting';
+  document.getElementById('setting-modal').classList.add('open');
+}
+
+document.getElementById('btn-new-setting').addEventListener('click', openNew);
+document.getElementById('setting-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal('setting-modal'); });
+
+document.getElementById('setting-save-btn').addEventListener('click', async () => {
+  const id    = document.getElementById('setting-id').value;
+  const key   = document.getElementById('setting-key').value.trim();
+  const value = document.getElementById('setting-value').value.trim();
+  const desc  = document.getElementById('setting-desc').value.trim();
+  const pub   = document.getElementById('setting-public').checked;
+
+  if (!value) { AP.toast('Value is required.', 'warning'); return; }
+
+  let res;
+  if (id) {
+    res = await AP.apiFetch(`/api/v1/admin/settings/${id}/`, {
+      method: 'PATCH', body: JSON.stringify({ value, description: desc }),
+    });
+  } else {
+    if (!key) { AP.toast('Key is required.', 'warning'); return; }
+    res = await AP.apiFetch('/api/v1/admin/settings/create/', {
+      method: 'POST', body: JSON.stringify({ key, value, description: desc, is_public: pub }),
+    });
+  }
+
+  if (res && res.ok) {
+    AP.toast(id ? 'Setting updated.' : 'Setting created.', 'success');
+    closeModal('setting-modal');
+    loadSettings();
+  } else {
+    const d = await res?.json();
+    AP.toast(d?.detail || 'Failed.', 'error');
+  }
+});
+
+loadSettings();
+</script>
+{% endblock %}

@@ -1,0 +1,44 @@
+﻿{% extends "base.html" %}
+{% load static %}
+{% block title %}Invoice | Fittner{% endblock %}
+{% block page_heading %}Invoice Detail{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/client_invoice_detail.css' %}">
+{% endblock %}
+
+{% block content %}
+<script>const INVOICE_ID = window.location.pathname.split('/').filter(Boolean).at(-1);</script>
+
+<div class="fc-page">
+<div id="loading-state" class="fc-state fc-state--loading" role="status" aria-live="polite">Loading invoice...</div>
+<div id="error-state" class="fc-state fc-state--error" role="alert" hidden></div>
+
+<div id="invoice-content" hidden>
+  <div class="fc-invoice" id="invoice-print-area">
+    <div class="fc-invoice__head">
+      <div>
+        <span class="fc-invoice__brand">FITTNER</span><br>
+        <small class="fc-invoice__sub">Invoice</small>
+      </div>
+      <div class="fc-invoice__ref">
+        <strong id="invoice-number"></strong><br>
+        <small id="invoice-date" class="fc-invoice__sub"></small>
+      </div>
+    </div>
+    <div id="invoice-rows"></div>
+    <div class="fc-invoice__total">
+      <strong>Total</strong><strong id="invoice-total"></strong>
+    </div>
+  </div>
+  <div class="fc-actions">
+    <button onclick="window.print()" class="fc-btn fc-btn--dark">Print / Download</button>
+    <a href="/clients/invoices/" class="fc-btn fc-btn--outline">&larr; Back</a>
+  </div>
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/client/invoice_detail.js' %}"></script>
+{% endblock %}

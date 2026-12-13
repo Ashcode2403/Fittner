@@ -1,0 +1,30 @@
+﻿{% extends "base.html" %}
+{% load static %}
+{% block title %}Chat | Fittner{% endblock %}
+{% block page_heading %}Conversation{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/client_chat_window.css' %}">
+{% endblock %}
+
+{% block content %}
+<script>const CONVERSATION_ID = window.location.pathname.split('/').filter(Boolean).at(-1);</script>
+
+<div class="fc-page">
+<div id="loading-state" class="fc-state fc-state--loading" role="status" aria-live="polite">Loading...</div>
+<div id="chat-error" class="fc-state fc-state--error" role="alert" hidden></div>
+{# Inline display:flex is intentionally kept from the original so visibility behaviour is unchanged. #}
+<div id="chat-container" class="fc-chat" hidden style="display:flex">
+  <div id="messages-container" class="fc-messages" role="log" aria-label="Messages"></div>
+  <div class="fc-composer">
+    <label class="fc-sr-only" for="message-input">Message</label>
+    <input type="text" id="message-input" placeholder="Type a message..." class="fc-composer__input" />
+    <button id="send-btn" class="fc-btn fc-btn--dark">Send</button>
+  </div>
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/client/chat_window.js' %}?v=20261009-2"></script>
+{% endblock %}

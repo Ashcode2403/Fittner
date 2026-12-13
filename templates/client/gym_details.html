@@ -1,0 +1,28 @@
+﻿{% extends "base.html" %}
+{% load static %}
+{% block title %}Gym Details | Fittner{% endblock %}
+{% block page_heading %}Gym Profile{% endblock %}
+{% block content %}
+<script>const GYM_ID = window.location.pathname.split('/').filter(Boolean).at(-1);</script>
+<div id="loading-state" style="padding:3rem;text-align:center;color:var(--gray-500)">Loading...</div>
+<div id="error-state" hidden style="padding:3rem;text-align:center;color:#ef4444"></div>
+<div id="gym-content" hidden>
+  <div style="background:#fff;border:1px solid var(--gray-200);border-radius:12px;padding:2rem;margin-bottom:1.5rem">
+    <div style="display:flex;gap:1.5rem;align-items:flex-start;flex-wrap:wrap">
+      <img id="gym-photo" src="" alt="" style="width:120px;height:120px;border-radius:12px;object-fit:cover;background:var(--gray-100)" onerror="this.style.display='none'">
+      <div>
+        <h2 id="gym-name" style="margin:0 0 .5rem"></h2>
+        <p id="gym-type" style="margin:0 0 .25rem;color:var(--gray-600);font-size:.875rem"></p>
+        <p id="gym-location" style="margin:0;color:var(--gray-600);font-size:.875rem"></p>
+        <span id="gym-verified" hidden style="display:inline-block;margin-top:.5rem;background:#d1fae5;color:#065f46;padding:.2rem .6rem;border-radius:999px;font-size:.75rem;font-weight:600">✔ Verified</span>
+      </div>
+    </div>
+    <p id="gym-description" style="margin-top:1rem;color:var(--gray-700)"></p>
+  </div>
+  <h3>Trainers at this Gym</h3>
+  <div id="gym-trainers" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1rem"></div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script type="module" src="{% static 'js/client/gym_details.js' %}"></script>
+{% endblock %}

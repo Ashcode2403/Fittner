@@ -1,0 +1,69 @@
+{% extends "trainer_base.html" %}
+{% load static %}
+
+{% block title %}Trainer Dashboard | Fittner{% endblock %}
+{% block page_heading %}Trainer Dashboard{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/trainer/trainer_dashboard.css' %}">
+
+<div class="ft-page">
+    <div id="loading-state" class="ft-state ft-state--loading" role="status" aria-live="polite">Loading dashboard...</div>
+    <div id="error-state" class="ft-state ft-state--error" role="alert" hidden></div>
+
+    <div id="dashboard-content" hidden>
+        <div id="membership-expired-alert" class="ft-state ft-state--error" role="alert" hidden style="margin-bottom:1rem">
+            You do not have an active membership. To continue getting clients, please
+            <a href="/trainer/membership/" style="font-weight:700;text-decoration:underline">subscribe to a membership</a>.
+        </div>
+
+        <!-- Welcome Header -->
+        <section class="ft-hero" aria-labelledby="ft-hero-title">
+            <div>
+                <p class="ft-eyebrow">Coach console</p>
+                <h2 id="ft-hero-title" class="ft-hero__title">Welcome back, <span id="trainer-greeting-name">Coach</span>!</h2>
+                <p class="ft-hero__sub">Manage your sessions, services, and client bookings here.</p>
+                <a id="complete-trainer-profile-link" class="ft-btn ft-btn--danger ft-btn--sm" href="/trainer/profile-setup/" hidden style="display:none">Complete profile</a>
+            </div>
+            <div class="ft-hero__actions">
+                <a href="/trainer/availability/" class="ft-btn ft-btn--primary">Set Availability</a>
+                <a href="/trainer/services/" class="ft-btn ft-btn--outline">Add Service</a>
+            </div>
+        </section>
+
+        <!-- Stats Grid -->
+        <section class="ft-stats" aria-label="Booking statistics">
+            <article class="ft-stat">
+                <div class="ft-stat__label"><span class="ft-dot ft-dot--warn" aria-hidden="true"></span>Pending Requests</div>
+                <div id="stat-pending" class="ft-stat__value">0</div>
+            </article>
+            <article class="ft-stat">
+                <div class="ft-stat__label"><span class="ft-dot ft-dot--ink" aria-hidden="true"></span>Confirmed Bookings</div>
+                <div id="stat-confirmed" class="ft-stat__value">0</div>
+            </article>
+            <article class="ft-stat">
+                <div class="ft-stat__label"><span class="ft-dot ft-dot--ok" aria-hidden="true"></span>Completed Sessions</div>
+                <div id="stat-completed" class="ft-stat__value">0</div>
+            </article>
+            <article class="ft-stat">
+                <div class="ft-stat__label"><span class="ft-dot" aria-hidden="true"></span>Total Bookings</div>
+                <div id="stat-total" class="ft-stat__value">0</div>
+            </article>
+        </section>
+
+        <!-- Upcoming Bookings Section -->
+        <section class="ft-card" aria-labelledby="ft-upcoming-title">
+            <div class="ft-panel__head">
+                <h3 id="ft-upcoming-title" class="ft-card__title">Recent &amp; Upcoming Bookings</h3>
+                <a href="/trainer/bookings/" class="ft-link">View All &rarr;</a>
+            </div>
+            <div id="bookings-preview-list" class="ft-rows"></div>
+            <div id="bookings-empty-msg" class="ft-empty" hidden>No bookings yet. When clients book your sessions, they will appear here.</div>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/trainer/dashboard.js' %}?v=20261011-membership-alert"></script>
+{% endblock %}

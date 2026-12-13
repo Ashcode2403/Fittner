@@ -1,0 +1,72 @@
+{% extends "gym_base.html" %}
+{% load static %}
+
+{% block title %}Gym Partner Dashboard | Fittner{% endblock %}
+{% block page_heading %}Facility Dashboard{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/gym/gym_dashboard.css' %}">
+
+<div class="fg-page">
+    <div id="loading-state" class="fg-state fg-state--loading" role="status" aria-live="polite">Loading gym workspace...</div>
+    <div id="error-state" class="fg-state fg-state--error" role="alert" hidden></div>
+
+    <div id="dashboard-content" hidden>
+        <!-- Welcome Header -->
+        <section class="fg-hero" aria-labelledby="fg-hero-title">
+            <div>
+                <p class="fg-eyebrow">Facility console</p>
+                <h2 id="fg-hero-title" class="fg-hero__title">Welcome, <span id="gym-display-name">Club Partner</span>!</h2>
+                <p class="fg-hero__sub">Manage your facility profile, affiliated trainers, and verification status.</p>
+            </div>
+            <div class="fg-hero__actions">
+                <a href="/gym/profile/" id="btn-gym-profile" class="fg-btn fg-btn--primary">Edit Facility Profile</a>
+                <a href="/gym/trainers/" class="fg-btn fg-btn--outline">Manage Trainers</a>
+            </div>
+        </section>
+
+        <!-- Gym Profile Status Warning if no gym exists yet -->
+        <div id="no-gym-alert" class="fg-alert" role="status" hidden>
+            <div>
+                <strong class="fg-alert__title">Facility Profile Not Set Up Yet</strong>
+                <p class="fg-alert__text">Create your public gym listing so clients and trainers can discover your club.</p>
+            </div>
+            <a href="/gym/profile/" class="fg-btn fg-btn--dark fg-btn--sm">Create Gym Profile</a>
+        </div>
+
+        <!-- Stats Grid -->
+        <section class="fg-stats" aria-label="Facility statistics">
+            <article class="fg-stat">
+                <div class="fg-stat__label"><span class="fg-dot fg-dot--ink" aria-hidden="true"></span>Affiliated Trainers</div>
+                <div id="stat-trainers-count" class="fg-stat__value">0</div>
+            </article>
+            <article class="fg-stat">
+                <div class="fg-stat__label"><span class="fg-dot fg-dot--warn" aria-hidden="true"></span>Verification Status</div>
+                <div id="stat-verification" class="fg-stat__value fg-stat__value--sm">Unverified</div>
+            </article>
+            <article class="fg-stat">
+                <div class="fg-stat__label"><span class="fg-dot" aria-hidden="true"></span>Facility Type</div>
+                <div id="stat-gym-type" class="fg-stat__value fg-stat__value--sm">—</div>
+            </article>
+            <article class="fg-stat">
+                <div class="fg-stat__label"><span class="fg-dot fg-dot--ok" aria-hidden="true"></span>Listing Status</div>
+                <div id="stat-active" class="fg-stat__value fg-stat__value--sm">Active</div>
+            </article>
+        </section>
+
+        <!-- Gym Details Quick Overview -->
+        <section class="fg-card" aria-labelledby="fg-overview-title">
+            <h3 id="fg-overview-title" class="fg-card__title">Facility Overview</h3>
+            <div id="gym-summary-card" class="fg-summary">
+                <p><strong>Location:</strong> <span id="summary-location">Not specified</span></p>
+                <p><strong>Contact:</strong> <span id="summary-contact">Not specified</span></p>
+                <p><strong>Amenities / Facilities:</strong> <span id="summary-facilities">None listed</span></p>
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/gym/dashboard.js' %}"></script>
+{% endblock %}

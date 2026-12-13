@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Trainer Details | Fittner{% endblock %}
+{% block page_heading %}Trainer Profile{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/client_trainer_details.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="fc-page">
+<div id="loading-state" class="loading-state fc-state fc-state--loading" role="status" aria-live="polite">Loading profile...</div>
+<div id="error-state" class="error-state fc-state fc-state--error" role="alert" hidden></div>
+
+<div id="profile-content" hidden>
+    <div class="profile-header">
+        <img id="trainer-photo" class="profile-photo" src="" alt="Trainer">
+        <div class="profile-info">
+            <h2 id="trainer-name">Trainer Name</h2>
+            <p id="trainer-location">Location</p>
+            <p id="trainer-fee">Consultation Fee: $0.00</p>
+            <a id="btn-book-session" class="btn-book" href="#">Book Session</a>
+            <button id="btn-message-trainer" class="btn-book" type="button">Message trainer</button>
+            <p id="message-trainer-status" role="status" hidden></p>
+        </div>
+    </div>
+
+    <div class="content-sections">
+        <div class="main-content">
+            <div class="section-card">
+                <h3>About Me</h3>
+                <p id="trainer-bio">Bio goes here...</p>
+            </div>
+
+            <div class="section-card">
+                <h3>Experience</h3>
+                <div id="trainer-experience"></div>
+            </div>
+
+            <div class="section-card">
+                <h3>Services &amp; Pricing</h3>
+                <div id="trainer-services"></div>
+            </div>
+
+            <!-- Trainer Post Feed -->
+            <div class="section-card">
+                <h3>Posts by this Trainer</h3>
+                <div id="trainer-feed-loading">Loading posts…</div>
+                <div id="trainer-feed-empty">No posts yet from this trainer.</div>
+                <div id="trainer-feed-list"></div>
+            </div>
+        </div>
+
+        <div class="side-content">
+            <div class="section-card">
+                <h3>Specializations</h3>
+                <ul id="trainer-specializations"></ul>
+            </div>
+
+            <div class="section-card">
+                <h3>Availability</h3>
+                <div id="trainer-availability"></div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    window.trainerId = window.location.pathname.split('/').filter(Boolean).pop();
+</script>
+<script type="module" src="{% static 'js/client/trainer_details.js' %}?v=20261011-detail-state"></script>
+<script type="module" src="{% static 'js/client/trainer_feed.js' %}"></script>
+{% endblock %}

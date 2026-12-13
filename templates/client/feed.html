@@ -1,0 +1,31 @@
+﻿{% extends "base.html" %}
+{% load static %}
+{% block title %}Community Feed | Fittner{% endblock %}
+{% block page_heading %}Community Feed{% endblock %}
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/client_dashboard.css' %}">
+{% endblock %}
+{% block content %}
+<div class="fc-page" style="max-width:760px;margin:0 auto">
+  <section class="side-card" style="margin-bottom:1.25rem">
+    <h2 style="margin:0 0 .75rem;font:600 1.1rem var(--fc-display)">Share with the community</h2>
+    <form id="create-post-form">
+      <label class="fc-sr-only" for="post-content">Your post</label>
+      <textarea id="post-content" class="fc-input" rows="3" maxlength="5000" placeholder="Share a workout, milestone, or fitness tip..." required></textarea>
+      <div style="display:flex;justify-content:flex-end;margin-top:.75rem">
+        <button id="post-submit" class="fc-btn fc-btn--dark" type="submit">Post</button>
+      </div>
+    </form>
+    <p id="post-status" role="status" hidden style="margin:.75rem 0 0;color:var(--fc-error)"></p>
+  </section>
+  <div id="loading-state" role="status" aria-live="polite" style="padding:2rem;text-align:center;color:var(--fc-muted)">Loading feed...</div>
+  <div id="error-state" role="alert" hidden style="padding:1.25rem;color:var(--fc-error)"></div>
+  <div id="feed-content" hidden>
+    <div id="post-list"></div>
+    <div id="empty-msg" hidden style="padding:2rem;text-align:center;color:var(--fc-muted)">Nothing in the feed yet. Be the first to share something.</div>
+  </div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script type="module" src="{% static 'js/client/feed.js' %}?v=20261013-client-community-feed"></script>
+{% endblock %}

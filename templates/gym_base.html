@@ -1,0 +1,73 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#faf8f3">
+    <title>{% block title %}Fittner Gym Partner{% endblock %}</title>
+    <link rel="icon" type="image/x-icon" href="{% static 'images/favicon.ico' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'images/favicon-32x32.png' %}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'images/favicon-16x16.png' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'images/apple-touch-icon.png' %}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/base.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <div class="app-shell">
+        <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+            <div class="sidebar-logo">
+                <a href="/gym/dashboard/" class="brand" aria-label="Fittner Gym Dashboard">
+                    <img src="{% static 'images/logo-icon.png' %}" alt="Fittner" class="brand-logo-icon">
+                    <span>FITTNER <span class="brand-badge">GYM</span></span>
+                </a>
+                <button class="sidebar-close icon-control" id="sidebar-close" type="button" aria-label="Close navigation">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                </button>
+            </div>
+            <nav class="sidebar-nav">
+                <span class="nav-label">Management</span>
+                <a href="/gym/dashboard/" class="nav-item" id="nav-dashboard"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg><span>Dashboard</span></a>
+                <a href="/gym/profile/" class="nav-item" id="nav-profile"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 21V8l9-5 9 5v13M8 21v-6h8v6M8 10h.01M16 10h.01M8 13h.01M16 13h.01"/></svg><span>My Gym Profile</span></a>
+                <a href="/gym/trainers/" class="nav-item" id="nav-trainers"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.2 3.6-6.5 8-6.5s8 2.3 8 6.5"/></svg><span>Trainers</span></a>
+                <a href="/gym/messages/" class="nav-item" id="nav-messages"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-8.4 8.4H4l2.1-4.2A8.4 8.4 0 1 1 21 11.5Z"/></svg><span>Messages</span></a>
+                <span class="nav-label nav-label-secondary">Platform</span>
+                <a href="/gym/verification/" class="nav-item" id="nav-verification"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z"/></svg><span>Verification</span></a>
+                <a href="/gym/membership/" class="nav-item" id="nav-membership"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg><span>Membership</span></a>
+                <a href="/gym/feed/" class="nav-item" id="nav-feed"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></svg><span>Community Feed</span></a>
+            </nav>
+            <div class="sidebar-user">
+                <div class="user-avatar" id="sidebar-avatar" aria-hidden="true">G</div>
+                <div class="user-copy"><div class="user-name" id="sidebar-name">Gym Owner</div><div class="user-role">Gym Account</div></div>
+                <button class="icon-control logout-btn" id="logout-button" type="button" aria-label="Log out" title="Log out">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M10 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5m5 14 5-5-5-5m5 5H9"/></svg>
+                </button>
+            </div>
+        </aside>
+        <button class="overlay-bg" id="overlay-bg" type="button" aria-label="Close navigation"></button>
+        <main class="main">
+            <header class="topbar">
+                <button class="hamburger icon-control" id="menu-button" type="button" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar">
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+                </button>
+                <h1 class="topbar-title">{% block page_heading %}Dashboard{% endblock %}</h1>
+                <div class="topbar-actions">
+                    <a class="icon-control notification-link" href="/gym/notifications/" id="nav-notifications" aria-label="Notifications" title="Notifications">
+                        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9m-4.3 13a2 2 0 0 1-3.4 0"/></svg>
+                        <span class="notification-dot" id="notification-dot" aria-hidden="true"></span>
+                    </a>
+                    <div class="user-avatar topbar-avatar" id="topbar-avatar" aria-hidden="true">G</div>
+                </div>
+            </header>
+            <div class="content">
+                {% block content %}{% endblock %}
+            </div>
+        </main>
+    </div>
+    <script src="{% static 'js/gym/gym_base.js' %}" defer></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

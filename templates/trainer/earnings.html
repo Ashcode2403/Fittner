@@ -1,0 +1,62 @@
+{% extends "trainer_base.html" %}
+{% load static %}
+
+{% block title %}Earnings &amp; Payouts | Fittner Trainer{% endblock %}
+{% block page_heading %}Earnings Overview{% endblock %}
+
+{% block content %}
+<link rel="stylesheet" href="{% static 'css/trainer/trainer_earnings.css' %}">
+
+<div class="ft-page">
+    <div id="loading-state" class="ft-state ft-state--loading" role="status" aria-live="polite">Calculating earnings...</div>
+    <div id="error-state" class="ft-state ft-state--error" role="alert" hidden></div>
+
+    <div id="earnings-content" hidden>
+        <!-- Summary metrics -->
+        <section class="ft-stats" aria-label="Earnings summary">
+            <article class="ft-stat">
+                <div class="ft-stat__label"><span class="ft-dot ft-dot--ink" aria-hidden="true"></span>Total Gross Revenue</div>
+                <div id="stat-total-gross" class="ft-stat__value">$0.00</div>
+                <div class="ft-stat__foot">From completed client bookings</div>
+            </article>
+            <article class="ft-stat">
+                <div class="ft-stat__label"><span class="ft-dot ft-dot--ok" aria-hidden="true"></span>Completed Sessions</div>
+                <div id="stat-completed-sessions" class="ft-stat__value">0</div>
+                <div class="ft-stat__foot">Delivered to date</div>
+            </article>
+            <article class="ft-stat">
+                <div class="ft-stat__label"><span class="ft-dot ft-dot--warn" aria-hidden="true"></span>Pending Booking Value</div>
+                <div id="stat-pending-val" class="ft-stat__value">$0.00</div>
+                <div class="ft-stat__foot">Awaiting session completion</div>
+            </article>
+        </section>
+
+        <!-- Payout Status Notice -->
+        <!-- PENDING BACKEND: Automated bank payout / withdrawal API is pending backend integration -->
+        <div class="ft-notice" role="note">
+            <span class="ft-icon-chip" aria-hidden="true">
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-4m0-4h.01"/></svg>
+            </span>
+            <div>
+                <strong>Automated Bank Settlement Notice</strong>
+                <p>
+                    Direct bank settlement and payout request features are currently being configured by the platform. Earnings from completed client bookings are tracked automatically above.
+                </p>
+            </div>
+        </div>
+
+        <!-- Completed bookings breakdown -->
+        <section class="ft-card" aria-labelledby="ft-breakdown-title">
+            <h3 id="ft-breakdown-title" class="ft-card__title">Completed Sessions Breakdown</h3>
+            <div id="completed-bookings-list"></div>
+            <div id="earnings-empty" hidden>
+                No completed sessions recorded yet. Completed bookings will be calculated here automatically.
+            </div>
+        </section>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/trainer/earnings.js' %}"></script>
+{% endblock %}

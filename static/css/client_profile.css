@@ -1,0 +1,95 @@
+/* Fittner client — My Profile (isolated page stylesheet; scoped under .fc-page).
+   Replaces the old css/profile.css for this page. Existing class names are kept
+   (profile.js may generate markup with them) and restyled here. */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap");
+
+.fc-page{
+  --fc-yellow:#f9b51b;--fc-yellow-deep:#de9700;--fc-yellow-pale:#fff1ce;
+  --fc-ink:#15140f;--fc-ink-soft:#4a4638;--fc-muted:#7a7566;
+  --fc-white:#fff;--fc-off:#faf8f3;--fc-border:#ece7dc;
+  --fc-success:#1e8951;--fc-error:#c83f40;--fc-radius:14px;--fc-radius-sm:8px;
+  --fc-display:"Space Grotesk","Inter",system-ui,sans-serif;
+  --fc-body:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --gray-50:#faf8f3;--gray-100:#f4f0e6;--gray-200:#ece7dc;--gray-300:#ddd5c3;--gray-400:#a39d8c;
+  --gray-500:#7a7566;--gray-600:#4a4638;--gray-700:#3a3729;--gray-800:#25231a;--gray-900:#15140f;
+  max-width:1000px;margin:0 auto;padding-bottom:2.5rem;
+  font-family:var(--fc-body);font-size:.9375rem;line-height:1.55;color:var(--fc-ink);-webkit-font-smoothing:antialiased;
+}
+.fc-page *,.fc-page *::before,.fc-page *::after{box-sizing:border-box}
+.fc-page [hidden]{display:none}
+@keyframes fc-rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* Buttons / inputs */
+.fc-btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;min-height:44px;padding:.6rem 1.25rem;border:1px solid transparent;border-radius:var(--fc-radius-sm);font:600 .9rem/1.2 var(--fc-body);text-decoration:none;cursor:pointer;transition:background-color .18s,border-color .18s,transform .18s}
+.fc-btn:hover{transform:translateY(-1px)}
+.fc-btn:focus-visible,.fc-page .profile-actions .btn:focus-visible{outline:3px solid var(--fc-yellow);outline-offset:2px}
+.fc-btn--dark{background:var(--fc-ink);border-color:var(--fc-ink);color:#fff}
+.fc-btn--dark:hover{background:var(--fc-ink-soft);border-color:var(--fc-ink-soft)}
+.fc-page .profile-actions .btn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:.5rem 1.15rem;background:var(--fc-white);border:1px solid var(--fc-border);border-radius:var(--fc-radius-sm);color:var(--fc-ink);font:600 .875rem/1.2 var(--fc-body);text-decoration:none;box-shadow:none;transition:border-color .18s,background-color .18s}
+.fc-page .profile-actions .btn:hover{border-color:var(--fc-ink);background:var(--fc-off)}
+.fc-field{display:grid;gap:.4rem;font-weight:600;font-size:.875rem;color:var(--fc-ink)}
+.fc-field--wide{margin-top:1rem}
+.fc-optional{font-weight:400;color:var(--fc-muted)}
+.fc-input{width:100%;min-height:44px;padding:.65rem .875rem;font:400 .9rem var(--fc-body);color:var(--fc-ink);background:var(--fc-off);border:1px solid var(--fc-border);border-radius:var(--fc-radius-sm);transition:border-color .18s,box-shadow .18s,background-color .18s}
+textarea.fc-input{resize:vertical;min-height:88px}
+.fc-input:hover{border-color:#ddd5c3}
+.fc-input:focus{outline:none;background:var(--fc-white);border-color:var(--fc-yellow-deep);box-shadow:0 0 0 3px var(--fc-yellow-pale)}
+.fc-select{appearance:none;-webkit-appearance:none;cursor:pointer;padding-right:2.25rem;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%237a7566' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right .875rem center}
+
+/* Cards (existing .card / .section-card classes are restyled) */
+.fc-page .card{background:var(--fc-white);border:1px solid var(--fc-border);border-radius:var(--fc-radius);box-shadow:none}
+.fc-page .section-card{padding:1.5rem}
+.fc-page .section-card h3{margin:0 0 .875rem;font:600 1.0625rem/1.3 var(--fc-display);letter-spacing:-.01em;color:var(--fc-ink)}
+.fc-page .section-card p{margin:0;color:var(--fc-ink-soft);line-height:1.65}
+
+/* Complete-profile form */
+.fc-complete{margin-bottom:1.5rem;border-left:4px solid var(--fc-yellow)}
+.fc-complete__title{margin:0 0 .3rem;font:600 1.25rem/1.3 var(--fc-display);letter-spacing:-.015em}
+.fc-complete__text{margin:0 0 1.25rem}
+.fc-form-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}
+.fc-form-status{margin-top:.75rem;font-size:.875rem}
+.fc-submit{margin-top:1rem}
+
+/* Cover + header */
+.fc-page .cover{height:220px;border-radius:var(--fc-radius) var(--fc-radius) 0 0;overflow:hidden;background:var(--gray-100)}
+.fc-page .cover img{display:block;width:100%;height:100%;object-fit:cover}
+.fc-page .profile-head{display:flex;flex-wrap:wrap;align-items:flex-end;gap:1.25rem;margin-bottom:1.5rem;padding:0 1.75rem 1.5rem;background:var(--fc-white);border:1px solid var(--fc-border);border-top:0;border-radius:0 0 var(--fc-radius) var(--fc-radius)}
+.fc-page .avatar-lg{flex:none;width:112px;height:112px;margin-top:-56px;border:4px solid var(--fc-white);border-radius:50%;object-fit:cover;background:var(--fc-off)}
+.fc-page .profile-info{flex:1 1 240px;min-width:0}
+.fc-page .profile-info h2{margin:0 0 .35rem;font:600 1.625rem/1.2 var(--fc-display);letter-spacing:-.02em;color:var(--fc-ink)}
+.fc-page .sub{display:flex;flex-wrap:wrap;gap:.4rem 1.25rem;color:var(--fc-muted);font-size:.875rem}
+.fc-page .sub>span{display:inline-flex;align-items:center;gap:.4rem}
+.fc-page .sub svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor}
+.fc-page .profile-actions{flex:none}
+
+/* Stats */
+.fc-page .stat-strip-profile{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem;margin-bottom:1.5rem}
+.fc-page .mini-stat{padding:1.25rem;text-align:center;animation:fc-rise .4s ease both;transition:border-color .18s}
+.fc-page .mini-stat:hover{border-color:var(--fc-yellow)}
+.fc-page .mini-stat .n{font:600 2rem/1.1 var(--fc-display);letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--fc-ink)}
+.fc-page .mini-stat .l{margin-top:.35rem;font-size:.8125rem;color:var(--fc-ink-soft)}
+
+/* Grid */
+.fc-page .profile-grid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:1.5rem}
+.fc-page .profile-grid>div{display:flex;flex-direction:column;gap:1.25rem;min-width:0}
+.fc-page .goal-chip-row{display:flex;flex-wrap:wrap;gap:.5rem}
+.fc-page .goal-chip{display:inline-flex;align-items:center;padding:.35rem .8rem;border-radius:999px;background:var(--fc-yellow-pale);color:var(--fc-ink);font-size:.8125rem;font-weight:500}
+.fc-page .empty-note{padding:.5rem 0;color:var(--fc-muted);font-size:.875rem}
+.fc-page .badge-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.75rem}
+.fc-page .achievement{display:flex;flex-direction:column;align-items:center;gap:.6rem;padding:1rem .75rem;text-align:center;background:var(--fc-off);border:1px solid var(--fc-border);border-radius:12px}
+.fc-page .achievement .ic{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:var(--fc-yellow-pale);color:var(--fc-ink)}
+.fc-page .achievement .ic svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-linecap:round}
+.fc-page .achievement .n{font-size:.8125rem;font-weight:600;color:var(--fc-ink)}
+.fc-page #currentTrainers{display:flex;flex-direction:column;gap:12px}
+.fc-page #currentTrainers a,.fc-page #homeGym a{color:var(--fc-ink);font-weight:600;text-underline-offset:3px;text-decoration-color:var(--fc-yellow)}
+
+@media (max-width:860px){.fc-page .profile-grid{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:600px){
+  .fc-page .cover{height:150px}
+  .fc-page .profile-head{padding:0 1.125rem 1.25rem}
+  .fc-page .avatar-lg{width:92px;height:92px;margin-top:-46px}
+  .fc-page .stat-strip-profile{grid-template-columns:minmax(0,1fr)}
+  .fc-page .profile-actions,.fc-page .profile-actions .btn{width:100%}
+  .fc-submit{width:100%}
+}
+@media (prefers-reduced-motion:reduce){.fc-page *,.fc-page *::before,.fc-page *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

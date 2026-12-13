@@ -1,0 +1,18 @@
+﻿{% extends "base.html" %}
+{% load static %}
+{% block title %}Notifications | Fittner{% endblock %}
+{% block page_heading %}Notifications{% endblock %}
+{% block content %}
+<div id="loading-state" style="padding:3rem;text-align:center;color:var(--gray-500)">Loading...</div>
+<div id="error-state" hidden style="padding:3rem;text-align:center;color:#ef4444"></div>
+<div id="notif-content" hidden>
+  <div style="display:flex;justify-content:flex-end;margin-bottom:1rem">
+    <button id="mark-all-btn" style="background:none;border:1px solid var(--gray-200);padding:.5rem 1rem;border-radius:8px;cursor:pointer;font-size:.875rem">Mark all as read</button>
+  </div>
+  <div id="notif-list" style="max-width:640px"></div>
+  <div id="empty-msg" hidden style="padding:3rem;text-align:center;color:var(--gray-500)">No notifications.</div>
+</div>
+{% endblock %}
+{% block extra_js %}
+<script type="module" src="{% static 'js/client/notifications.js' %}"></script>
+{% endblock %}
